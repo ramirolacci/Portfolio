@@ -1,239 +1,383 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useLayoutEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { motion, AnimatePresence, useScroll, useSpring, useTransform } from 'motion/react';
+import { ArrowUpRight, ExternalLink, Github, Sparkles, X } from 'lucide-react';
 import { PROJECTS } from '../constants';
 import type { Project } from '../types';
-import { X, ExternalLink, Github } from 'lucide-react';
 import TechIcon, { getTechDetails } from './TechIcon';
+import { useSmoothScroll } from '../motion/SmoothScroll';
+import { EDITORIAL_EASE, SMOOTH_SCROLL_SPRING, SNAPPY_SPRING, VIEWPORT_ONCE } from '../motion/presets';
 
-gsap.registerPlugin(ScrollTrigger);
+type FilterType = 'featured' | 'all' | 'frontend' | 'fullstack' | 'interactive';
 
-type FilterType = 'all' | 'featured' | 'frontend' | 'fullstack' | 'interactive';
-
-const getGridColumns = (gridEl: HTMLDivElement | null): number => {
-    if (!gridEl) return 3;
-    const computed = window.getComputedStyle(gridEl).gridTemplateColumns;
-    if (!computed || computed === 'none') return 3;
-    const cols = computed.split(' ').filter(Boolean).length;
-    return cols > 0 ? cols : 3;
-};
+const FILTER_CATEGORIES: { id: FilterType; labelKey: string }[] = [
+  { id: 'featured', labelKey: 'filter_featured' },
+  { id: 'all', labelKey: 'filter_all' },
+  { id: 'frontend', labelKey: 'filter_frontend' },
+  { id: 'fullstack', labelKey: 'filter_fullstack' },
+  { id: 'interactive', labelKey: 'filter_interactive' },
+];
 
 const Projects: React.FC = () => {
-    const { t } = useTranslation();
-    const [activeFilter, setActiveFilter] = useState<FilterType>('all');
-    const [isExpanded, setIsExpanded] = useState(false);
-    const [initialCount, setInitialCount] = useState(6);
-    const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-    const sectionRef = useRef<HTMLDivElement>(null);
-    const gridRef = useRef<HTMLDivElement>(null);
+  const { t } = useTranslation();
+  const { scrollTo, stop, start } = useSmoothScroll();
 
-    const filterCategories: { id: FilterType; labelKey: string }[] = [
-        { id: 'all', labelKey: 'filter_all' },
-        { id: 'featured', labelKey: 'filter_featured' },
-        { id: 'frontend', labelKey: 'filter_frontend' },
-        { id: 'fullstack', labelKey: 'filter_fullstack' },
-        { id: 'interactive', labelKey: 'filter_interactive' },
-    ];
+  const [activeFilter, setActiveFilter] = useState<FilterType>('featured');
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth > 991 : true
+  );
+  const [maxTranslate, setMaxTranslate] = useState(0);
+  const [outerHeight, setOuterHeight] = useState<number | undefined>(undefined);
 
-    const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' && window.innerWidth <= 991);
+  const outerRef = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
 
-    // Dynamic 2-row calculation based on computed CSS grid columns
-    useEffect(() => {
-        const updateLayout = () => {
-            const mobile = window.innerWidth <= 991;
-            setIsMobile(mobile);
-            if (gridRef.current) {
-                const cols = getGridColumns(gridRef.current);
-                setInitialCount(cols * 2);
-            }
-        };
-
-        updateLayout();
-
-        const observer = new ResizeObserver(() => {
-            updateLayout();
-        });
-
-        if (gridRef.current) {
-            observer.observe(gridRef.current);
-        }
-
-        window.addEventListener('resize', updateLayout);
-
-        return () => {
-            observer.disconnect();
-            window.removeEventListener('resize', updateLayout);
-        };
-    }, []);
-
-    const filteredProjects = PROJECTS.filter(project => {
+  const filteredProjects = useMemo(
+    () =>
+      PROJECTS.filter((project) => {
         if (activeFilter === 'all') return true;
-        if (activeFilter === 'featured') return project.featured;
+        if (activeFilter === 'featured') return Boolean(project.featured);
         return project.category === activeFilter;
-    });
+      }),
+    [activeFilter]
+  );
 
-    const visibleProjects = isMobile
-        ? filteredProjects
-        : isExpanded
-            ? filteredProjects
-            : filteredProjects.slice(0, initialCount);
+  // Responsive breakpoint listener
+  useEffect(() => {
+    const handleResize = () => {
+      setIsDesktop(window.innerWidth > 991);
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
-    const handleFilterChange = (newFilter: FilterType) => {
-        if (newFilter === activeFilter) return;
-        setActiveFilter(newFilter);
-        setIsExpanded(false);
+  // Measure horizontal track width dynamically for pixel-accurate sticky scroll
+  useLayoutEffect(() => {
+    if (!isDesktop) {
+      setMaxTranslate(0);
+      setOuterHeight(undefined);
+      return;
+    }
+
+    const measure = () => {
+      const track = trackRef.current;
+      const viewport = viewportRef.current;
+      if (!track || !viewport) return;
+
+      const overflow = Math.max(0, track.scrollWidth - viewport.clientWidth);
+      setMaxTranslate(overflow);
+      setOuterHeight(overflow > 0 ? window.innerHeight + overflow * 0.85 : undefined);
     };
 
-    // Handle ESC key for modal close
-    useEffect(() => {
-        const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') {
-                setSelectedProject(null);
-            }
-        };
-        if (selectedProject) {
-            window.addEventListener('keydown', handleKeyDown);
-            document.body.style.overflow = 'hidden';
-        }
-        return () => {
-            window.removeEventListener('keydown', handleKeyDown);
-            document.body.style.overflow = 'auto';
-        };
-    }, [selectedProject]);
+    measure();
+    const rafId = requestAnimationFrame(measure);
 
-    const handleSeeMore = () => {
-        setIsExpanded(prev => !prev);
+    const observer = new ResizeObserver(measure);
+    if (trackRef.current) observer.observe(trackRef.current);
+    if (viewportRef.current) observer.observe(viewportRef.current);
+    window.addEventListener('resize', measure);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      observer.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [isDesktop, filteredProjects.length, activeFilter]);
+
+  const { scrollYProgress } = useScroll({
+    target: outerRef,
+    offset: ['start start', 'end end'],
+  });
+
+  const smoothProgress = useSpring(scrollYProgress, SMOOTH_SCROLL_SPRING);
+  const trackX = useTransform(smoothProgress, [0, 1], [0, -maxTranslate]);
+
+  const handleFilterChange = (newFilter: FilterType) => {
+    if (newFilter === activeFilter) return;
+    setActiveFilter(newFilter);
+    if (isDesktop && outerRef.current) {
+      const rect = outerRef.current.getBoundingClientRect();
+      if (rect.top < 0) {
+        scrollTo('#projects', { offset: 0, duration: 0.6 });
+      }
+    }
+  };
+
+  // Pause Lenis and bind ESC while Case Study modal is open
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedProject(null);
     };
 
-    return (
-        <section className="proyects" id="projects" ref={sectionRef}>
-            <div className="proyects-box">
-                <h2 className="heading">{t('proyect_heading')}</h2>
+    if (selectedProject) {
+      stop();
+      document.body.style.overflow = 'hidden';
+      window.addEventListener('keydown', handleKeyDown);
+    }
 
-                {/* Filter Tabs */}
-                <div className="project-filters">
-                    {filterCategories.map(category => (
-                        <button
-                            key={category.id}
-                            type="button"
-                            className={`filter-btn ${activeFilter === category.id ? 'active' : ''}`}
-                            onClick={() => handleFilterChange(category.id)}
-                        >
-                            {t(category.labelKey)}
-                        </button>
-                    ))}
-                </div>
+    return () => {
+      start();
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [selectedProject, stop, start]);
 
-                {/* Projects Grid */}
-                <div key={`${activeFilter}-${isExpanded ? 'expanded' : initialCount}`} className="wrapper projects-grid" ref={gridRef}>
-                    {visibleProjects.map((project, index) => (
-                        <div
-                            key={project.id}
-                            className="proyect-item"
-                            style={{ animationDelay: `${index * 60}ms` }}
-                        >
-                            <div className="project-img-container">
-                                <img src={project.image} alt={project.title} loading="lazy" />
-                                {project.featured && (
-                                    <span className="featured-badge">⭐ {t('filter_featured')}</span>
-                                )}
-                            </div>
-                            <h2>{project.title}</h2>
-                            <p>{t(project.translationKey)}</p>
-                            <div className="tech-icons">
-                                {project.technologies?.map((tech, i) => (
-                                    <TechIcon key={i} tech={tech} />
-                                ))}
-                            </div>
-                            
-                            <div className="btn-group">
-                                <a href={project.demo} target="_blank" rel="noreferrer" className="btn btn-sm">
-                                    Demo <ExternalLink size={14} style={{ marginLeft: '4px' }} />
-                                </a>
-                                <a href={project.repo} target="_blank" rel="noreferrer" className="btn btn-sm btn-outline">
-                                    Repo <Github size={14} style={{ marginLeft: '4px' }} />
-                                </a>
-                            </div>
-                        </div>
-                    ))}
-                </div>
+  return (
+    <section className="projects-section" id="projects">
+      <div
+        ref={outerRef}
+        className={`projects-scroll-outer ${isDesktop && maxTranslate > 0 ? 'projects-scroll-outer--sticky' : ''}`}
+        style={isDesktop && outerHeight ? { height: `${outerHeight}px` } : undefined}
+      >
+        <div className={isDesktop ? 'projects-sticky-stage' : 'projects-mobile-stage'}>
+          <div className="section-container projects-header-wrap">
+            <div className="projects-header-top">
+              <div>
+                <span className="section-index">
+                  04 / SELECTED WORK · {String(filteredProjects.length).padStart(2, '0')}
+                </span>
+                <h2 className="section-title">{t('proyect_heading')}</h2>
+              </div>
 
-                {/* See More Button */}
-                {!isMobile && filteredProjects.length > initialCount && (
-                    <div className="ver-mas-container" style={{ textAlign: 'center', marginTop: '3rem' }}>
-                        <button
-                            className="btn ver-mas-btn"
-                            onClick={handleSeeMore}
-                        >
-                            {isExpanded ? t('ver-menos') : t('ver-mas')}
-                        </button>
-                    </div>
-                )}
-
-                {/* Case Study Modal */}
-                {selectedProject && (
-                    <div className="project-modal-backdrop" onClick={() => setSelectedProject(null)}>
-                        <div className="project-modal" onClick={e => e.stopPropagation()}>
-                            <button
-                                type="button"
-                                className="modal-close-btn"
-                                onClick={() => setSelectedProject(null)}
-                                aria-label="Close"
-                            >
-                                <X size={24} />
-                            </button>
-                            
-                            <div className="modal-header">
-                                <img src={selectedProject.image} alt={selectedProject.title} />
-                            </div>
-                            
-                            <div className="modal-body">
-                                <h3>{selectedProject.title}</h3>
-                                <p className="modal-desc">{t(selectedProject.translationKey)}</p>
-
-                                {selectedProject.roleKey && (
-                                    <div className="modal-meta-item">
-                                        <strong>{t('project_role_label')}</strong> {t(selectedProject.roleKey)}
-                                    </div>
-                                )}
-
-                                <div className="modal-meta-item">
-                                    <strong>{t('project_tech_label')}</strong>
-                                    <div className="modal-tech-list">
-                                        {selectedProject.technologies.map((tech, i) => {
-                                            const details = getTechDetails(tech);
-                                            return (
-                                                <span key={i} className="modal-tech-chip">
-                                                    <TechIcon tech={tech} className="" showTooltip={false} /> {details.name}
-                                                </span>
-                                            );
-                                        })}
-                                    </div>
-                                </div>
-
-                                {selectedProject.highlightsKey && (
-                                    <div className="modal-meta-item">
-                                        <strong>{t('project_highlights_label')}</strong>
-                                        <p className="highlights-text">{t(selectedProject.highlightsKey)}</p>
-                                    </div>
-                                )}
-
-                                <div className="modal-actions">
-                                    <a href={selectedProject.demo} target="_blank" rel="noreferrer" className="btn">
-                                        Ver Demo Online <ExternalLink size={16} />
-                                    </a>
-                                    <a href={selectedProject.repo} target="_blank" rel="noreferrer" className="btn btn-secondary">
-                                        Ver Código GitHub <Github size={16} />
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                )}
+              {/* Editorial Filter Pills */}
+              <div className="project-filters" role="tablist" aria-label="Project categories">
+                {FILTER_CATEGORIES.map((category) => {
+                  const isActive = activeFilter === category.id;
+                  return (
+                    <button
+                      key={category.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      className={`filter-pill ${isActive ? 'filter-pill--active' : ''}`}
+                      onClick={() => handleFilterChange(category.id)}
+                    >
+                      {isActive && (
+                        <motion.span
+                          layoutId="project-filter-pill"
+                          className="filter-pill-bg"
+                          transition={SNAPPY_SPRING}
+                        />
+                      )}
+                      <span className="filter-pill-label">{t(category.labelKey)}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-        </section>
-    );
+
+            {/* Horizontal Progress Track (Desktop) */}
+            {isDesktop && maxTranslate > 0 && (
+              <div className="projects-progress-row" aria-hidden="true">
+                <span className="projects-progress-hint">SCROLL TO EXPLORE →</span>
+                <div className="projects-progress-rail">
+                  <motion.div
+                    className="projects-progress-fill"
+                    style={{ scaleX: smoothProgress }}
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Horizontal Track (Desktop) / Vertical Stack (Mobile) */}
+          <div ref={viewportRef} className="projects-track-viewport">
+            <motion.div
+              ref={trackRef}
+              className="projects-track"
+              style={isDesktop ? { x: trackX } : undefined}
+            >
+              {filteredProjects.map((project, index) => (
+                <motion.article
+                  key={project.id}
+                  className="project-card"
+                  initial={isDesktop ? { opacity: 0, y: 20 } : { opacity: 0, y: 28 }}
+                  animate={isDesktop ? { opacity: 1, y: 0 } : undefined}
+                  whileInView={!isDesktop ? { opacity: 1, y: 0 } : undefined}
+                  viewport={VIEWPORT_ONCE}
+                  transition={{ duration: 0.55, delay: Math.min(index * 0.05, 0.25), ease: EDITORIAL_EASE }}
+                >
+                  <div
+                    className="project-card-media"
+                    onClick={() => setSelectedProject(project)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setSelectedProject(project);
+                      }
+                    }}
+                    aria-label={`${t('view_case_study')}: ${project.title}`}
+                  >
+                    <img src={project.image} alt={project.title} loading="lazy" />
+                    <div className="project-card-media-overlay">
+                      <span className="project-card-view-pill">
+                        {t('view_case_study')} <ArrowUpRight size={15} />
+                      </span>
+                    </div>
+                    <span className="project-card-index">
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
+                    {project.featured && (
+                      <span className="project-featured-badge">
+                        <Sparkles size={12} /> {t('filter_featured')}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="project-card-body">
+                    <div className="project-card-title-row">
+                      <h3
+                        className="project-card-title"
+                        onClick={() => setSelectedProject(project)}
+                      >
+                        {project.title}
+                      </h3>
+                      <button
+                        type="button"
+                        className="project-card-detail-btn"
+                        onClick={() => setSelectedProject(project)}
+                        aria-label={`${t('view_case_study')} ${project.title}`}
+                      >
+                        <ArrowUpRight size={18} />
+                      </button>
+                    </div>
+
+                    <p className="project-card-desc">{t(project.translationKey)}</p>
+
+                    <div className="project-card-techs">
+                      {project.technologies?.map((tech, i) => (
+                        <TechIcon key={i} tech={tech} />
+                      ))}
+                    </div>
+
+                    <div className="project-card-actions">
+                      <a
+                        href={project.demo}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="btn-editorial btn-editorial--primary btn-editorial--sm"
+                      >
+                        <span>Demo</span>
+                        <ExternalLink size={14} />
+                      </a>
+                      <a
+                        href={project.repo}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="btn-editorial btn-editorial--secondary btn-editorial--sm"
+                      >
+                        <span>Repo</span>
+                        <Github size={14} />
+                      </a>
+                    </div>
+                  </div>
+                </motion.article>
+              ))}
+            </motion.div>
+          </div>
+        </div>
+      </div>
+
+      {/* Animated Case Study Modal */}
+      <AnimatePresence>
+        {selectedProject && (
+          <motion.div
+            className="project-modal-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            onClick={() => setSelectedProject(null)}
+          >
+            <motion.div
+              className="project-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="modal-project-title"
+              initial={{ opacity: 0, scale: 0.94, y: 24 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 16 }}
+              transition={{ duration: 0.35, ease: EDITORIAL_EASE }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                type="button"
+                className="modal-close-btn"
+                onClick={() => setSelectedProject(null)}
+                aria-label={t('close_modal')}
+              >
+                <X size={20} />
+              </button>
+
+              <div className="modal-header">
+                <img src={selectedProject.image} alt={selectedProject.title} />
+              </div>
+
+              <div className="modal-body">
+                <span className="section-index">{t('case_study_title')}</span>
+                <h3 id="modal-project-title">{selectedProject.title}</h3>
+                <p className="modal-desc">{t(selectedProject.translationKey)}</p>
+
+                {selectedProject.roleKey && (
+                  <div className="modal-meta-item">
+                    <strong>{t('project_role_label')}</strong>
+                    <p>{t(selectedProject.roleKey)}</p>
+                  </div>
+                )}
+
+                <div className="modal-meta-item">
+                  <strong>{t('project_tech_label')}</strong>
+                  <div className="modal-tech-list">
+                    {selectedProject.technologies.map((tech, i) => {
+                      const details = getTechDetails(tech);
+                      return (
+                        <span key={i} className="modal-tech-chip">
+                          <TechIcon tech={tech} className="" showTooltip={false} />
+                          <span>{details.name}</span>
+                        </span>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {selectedProject.highlightsKey && (
+                  <div className="modal-meta-item">
+                    <strong>{t('project_highlights_label')}</strong>
+                    <p className="highlights-text">{t(selectedProject.highlightsKey)}</p>
+                  </div>
+                )}
+
+                <div className="modal-actions">
+                  <a
+                    href={selectedProject.demo}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn-editorial btn-editorial--primary"
+                  >
+                    <span>Demo</span>
+                    <ExternalLink size={16} />
+                  </a>
+                  <a
+                    href={selectedProject.repo}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn-editorial btn-editorial--secondary"
+                  >
+                    <span>GitHub</span>
+                    <Github size={16} />
+                  </a>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </section>
+  );
 };
 
 export default Projects;

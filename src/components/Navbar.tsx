@@ -1,152 +1,191 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Menu, X } from 'lucide-react';
-import gsap from 'gsap';
+import { motion, AnimatePresence, useScroll, useMotionValueEvent } from 'motion/react';
+import { useSmoothScroll } from '../motion/SmoothScroll';
+import { EDITORIAL_EASE, SNAPPY_SPRING } from '../motion/presets';
+
+const SECTIONS = ['home', 'skills', 'services', 'projects', 'contact'] as const;
 
 const Navbar: React.FC = () => {
-    const { t, i18n } = useTranslation();
-    const [isMenuOpen, setIsMenuOpen] = useState(false);
-    const [activeSection, setActiveSection] = useState('home');
-    const headerRef = useRef<HTMLElement>(null);
+  const { t, i18n } = useTranslation();
+  const { scrollTo } = useSmoothScroll();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState<string>('home');
+  const [isScrolled, setIsScrolled] = useState(false);
 
-    const navItems = [
-        { id: 'home', label: t('home_heading') },
-        { id: 'skills', label: t('skills_heading') },
-        { id: 'services', label: t('services_heading') },
-        { id: 'projects', label: t('projects_heading') },
-        { id: 'contact', label: t('contact_heading') },
-    ];
+  const { scrollY } = useScroll();
 
-    const changeLanguage = (lng: string) => {
-        i18n.changeLanguage(lng);
-        document.documentElement.lang = lng;
+  useMotionValueEvent(scrollY, 'change', (latest) => {
+    setIsScrolled(latest > 56);
+  });
+
+  const navItems = [
+    { id: 'home', label: t('home_heading') },
+    { id: 'skills', label: t('skills_heading') },
+    { id: 'services', label: t('services_heading') },
+    { id: 'projects', label: t('projects_heading') },
+    { id: 'contact', label: t('contact_heading') },
+  ];
+
+  const currentLang = i18n.language.startsWith('es') ? 'es' : 'en';
+
+  const changeLanguage = (lng: string) => {
+    i18n.changeLanguage(lng);
+    document.documentElement.lang = lng;
+  };
+
+  useEffect(() => {
+    const handleScroll = () => {
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 120) {
+        setActiveSection('contact');
+        return;
+      }
+
+      const viewportMid = window.innerHeight * 0.35;
+      let current = 'home';
+
+      for (const sectionId of SECTIONS) {
+        const el = document.getElementById(sectionId);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= viewportMid && rect.bottom >= viewportMid * 0.4) {
+          current = sectionId;
+        }
+      }
+
+      setActiveSection(current);
     };
 
-    // Entrance animation
-    useEffect(() => {
-        const header = headerRef.current;
-        if (!header) return;
-        const logo = header.querySelector('.logo');
-        const links = header.querySelectorAll('.navbar a');
-        const flags = header.querySelector('.flags-container');
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
-        const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-        tl.fromTo(header, { y: -80, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6 })
-            .fromTo(logo, { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.5 }, '-=0.3')
-            .fromTo(links, { opacity: 0, y: -15 }, { opacity: 1, y: 0, duration: 0.4, stagger: 0.08 }, '-=0.3')
-            .fromTo(flags, { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.4 }, '-=0.3');
+  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
+    e.preventDefault();
+    setIsMenuOpen(false);
+    setActiveSection(id);
 
-        return () => { tl.kill(); };
-    }, []);
+    if (id === 'home') {
+      scrollTo(0);
+      return;
+    }
 
-    useEffect(() => {
-        const handleScroll = () => {
-            const sections = ['home', 'skills', 'services', 'projects', 'contact'];
+    scrollTo(`#${id}`, { offset: -84 });
+  };
 
-            // Check if scrolled near bottom of page -> activate contact
-            if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 120) {
-                setActiveSection('contact');
-                return;
-            }
+  return (
+    <motion.header
+      className={`header ${isScrolled ? 'header--scrolled' : ''}`}
+      initial={{ y: -40, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.7, ease: EDITORIAL_EASE }}
+    >
+      <div className="header-inner">
+        <a
+          href="#home"
+          className="logo"
+          onClick={(e) => handleNavClick(e, 'home')}
+        >
+          <img src="/logo/logo_dev.png" alt="Logo" className="navbar-logo" />
+          <span className="logo-text">
+            Ramiro <span className="logo-accent">Lacci</span>
+          </span>
+        </a>
 
-            let currentSection = 'home';
-            let minDistance = Infinity;
+        {/* Desktop Pill Nav */}
+        <nav className="navbar-desktop" aria-label="Primary navigation">
+          {navItems.map((item) => {
+            const isActive = activeSection === item.id;
+            return (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                className={`nav-link ${isActive ? 'nav-link--active' : ''}`}
+                onClick={(e) => handleNavClick(e, item.id)}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="nav-active-pill"
+                    className="nav-active-pill"
+                    transition={SNAPPY_SPRING}
+                  />
+                )}
+                <span className="nav-link-label">{item.label}</span>
+              </a>
+            );
+          })}
+        </nav>
 
-            sections.forEach(section => {
-                const element = document.getElementById(section);
-                if (element) {
-                    const rect = element.getBoundingClientRect();
-                    const distance = Math.abs(rect.top - 80);
-                    if (rect.top <= 350 && distance < minDistance) {
-                        minDistance = distance;
-                        currentSection = section;
-                    }
-                }
-            });
-
-            setActiveSection(currentSection);
-        };
-
-        window.addEventListener('scroll', handleScroll);
-        return () => window.removeEventListener('scroll', handleScroll);
-    }, []);
-
-    const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
-        e.preventDefault();
-        setIsMenuOpen(false);
-        setActiveSection(id);
-
-        setTimeout(() => {
-            const targetElement = document.getElementById(id);
-            if (targetElement) {
-                try {
-                    ScrollTrigger.refresh();
-                } catch {
-                    // ignore if ScrollTrigger not ready
-                }
-                const header = headerRef.current;
-                const headerHeight = header ? header.getBoundingClientRect().height : (window.innerWidth <= 895 ? 60 : 80);
-                let offsetPosition = 0;
-                if (id !== 'home') {
-                    offsetPosition = Math.max(0, targetElement.offsetTop - Math.floor(headerHeight));
-                }
-
-                window.scrollTo({
-                    top: offsetPosition,
-                    behavior: 'smooth'
-                });
-            }
-        }, 50);
-    };
-
-    return (
-        <header className="header" ref={headerRef}>
-            <a href="#home" className="logo" onClick={(e) => handleNavClick(e, 'home')}>
-                <img src="/logo/logo_dev.png" alt="Logo" className="navbar-logo" />
-                Ramiro <span>Lacci</span>
-            </a>
-
-            <div className="nav-container">
+        <div className="header-actions">
+          {/* Minimal Editorial Language Switcher */}
+          <div className="lang-switcher" role="group" aria-label="Language switcher">
+            {(['en', 'es'] as const).map((lng) => {
+              const active = currentLang === lng;
+              return (
                 <button
-                    type="button"
-                    id="menu-icon"
-                    className={isMenuOpen ? 'active' : ''}
-                    onClick={() => setIsMenuOpen(!isMenuOpen)}
-                    aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
-                    aria-expanded={isMenuOpen}
+                  key={lng}
+                  type="button"
+                  className={`lang-btn ${active ? 'lang-btn--active' : ''}`}
+                  onClick={() => changeLanguage(lng)}
+                  aria-label={lng === 'en' ? 'Switch to English' : 'Cambiar a Español'}
                 >
-                    <Menu className="menu-icon-inner" size={30} />
-                    <X className="x-icon-inner" size={30} />
+                  {active && (
+                    <motion.span
+                      layoutId="lang-active-bg"
+                      className="lang-active-bg"
+                      transition={SNAPPY_SPRING}
+                    />
+                  )}
+                  <span className="lang-btn-label">{lng.toUpperCase()}</span>
                 </button>
+              );
+            })}
+          </div>
 
-                <nav className={`navbar ${isMenuOpen ? 'active' : ''}`}>
-                    {navItems.map(item => (
-                        <a
-                            key={item.id}
-                            href={`#${item.id}`}
-                            className={activeSection === item.id ? 'active' : ''}
-                            onClick={(e) => handleNavClick(e, item.id)}
-                        >
-                            {item.label}
-                        </a>
-                    ))}
-                </nav>
+          <button
+            type="button"
+            className="menu-toggle-btn"
+            onClick={() => setIsMenuOpen((prev) => !prev)}
+            aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={isMenuOpen}
+          >
+            {isMenuOpen ? <X size={22} /> : <Menu size={22} />}
+          </button>
+        </div>
+      </div>
 
-                <div className="flags-container">
-                    <button className="flags" onClick={() => changeLanguage('en')} aria-label="Switch to English">
-                        <div className="flags__item">
-                            <img src="/flags/us.svg" alt="English" />
-                        </div>
-                    </button>
-                    <button className="flags" onClick={() => changeLanguage('es')} aria-label="Switch to Spanish">
-                        <div className="flags__item">
-                            <img src="/flags/ar.svg" alt="Spanish" />
-                        </div>
-                    </button>
-                </div>
-            </div>
-        </header>
-    );
+      {/* Mobile Drawer */}
+      <AnimatePresence>
+        {isMenuOpen && (
+          <motion.nav
+            className="navbar-mobile"
+            initial={{ opacity: 0, y: -12, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -12, scale: 0.98 }}
+            transition={{ duration: 0.28, ease: EDITORIAL_EASE }}
+            aria-label="Mobile navigation"
+          >
+            {navItems.map((item, idx) => (
+              <motion.a
+                key={item.id}
+                href={`#${item.id}`}
+                className={`mobile-nav-link ${activeSection === item.id ? 'mobile-nav-link--active' : ''}`}
+                onClick={(e) => handleNavClick(e, item.id)}
+                initial={{ opacity: 0, x: -12 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: idx * 0.04, duration: 0.3, ease: EDITORIAL_EASE }}
+              >
+                <span className="mobile-nav-index">{String(idx + 1).padStart(2, '0')}</span>
+                <span>{item.label}</span>
+              </motion.a>
+            ))}
+          </motion.nav>
+        )}
+      </AnimatePresence>
+    </motion.header>
+  );
 };
 
 export default Navbar;

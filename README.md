@@ -1,35 +1,40 @@
 <div align="center">
-  <img src="public/logo/logo_dev.png" alt="Ramiro Lacci Logo" width="80" height="80" />
-  <h1>Ramiro Lacci | Web Portfolio</h1>
-  <p><strong>A modern, high-performance, and visually stunning web architecture showcase.</strong></p>
+  <img src="public/logo/logo_dev.png" alt="Ramiro Lacci Logo" width="76" height="76" />
+  <h1>RAMIRO LACCI — PORTFOLIO</h1>
+  <p>
+    <strong>Dark Minimalist Editorial Portfolio · 3D Geodesic Canvas · Motion &amp; Lenis Smooth Scroll</strong>
+  </p>
 
   <p>
-    <img src="https://img.shields.io/badge/React_19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React 19" />
-    <img src="https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
-    <img src="https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite" />
-    <img src="https://img.shields.io/badge/GSAP-88CE02?style=for-the-badge&logo=greensock&logoColor=white" alt="GSAP" />
-    <img src="https://img.shields.io/badge/i18next-26A69A?style=for-the-badge&logo=i18next&logoColor=white" alt="i18next" />
+    <a href="https://ramirolacci-portfolio.netlify.app/" target="_blank" rel="noreferrer">
+      <img src="https://img.shields.io/badge/LIVE_DEMO-00E1F0?style=for-the-badge&logo=netlify&logoColor=111317" alt="Live Demo" />
+    </a>
+    <img src="https://img.shields.io/badge/React_19-232529?style=for-the-badge&logo=react&logoColor=00E1F0" alt="React 19" />
+    <img src="https://img.shields.io/badge/TypeScript-232529?style=for-the-badge&logo=typescript&logoColor=C5C9CE" alt="TypeScript" />
+    <img src="https://img.shields.io/badge/Motion-232529?style=for-the-badge&logo=framer&logoColor=00E1F0" alt="Motion" />
+    <img src="https://img.shields.io/badge/Vite_7-232529?style=for-the-badge&logo=vite&logoColor=C5C9CE" alt="Vite 7" />
+    <img src="https://img.shields.io/badge/i18next-232529?style=for-the-badge&logo=i18next&logoColor=00E1F0" alt="i18next" />
   </p>
 </div>
 
 ---
 
-## 🖼️ Project Showcase
+## 🖼️ Visual Showcase
 
 <div align="center">
 
 | | |
 | :---: | :---: |
-| <img src="README_assets/home.png" width="100%" alt="Home Section"> | <img src="README_assets/skills.png" width="100%" alt="Skills Timeline"> |
-| ⚡ *Pantalla Principal — Home Section* | 🛠️ *Habilidades — Skills Timeline* |
-| <img src="README_assets/services.png" width="100%" alt="Services Code Editor"> | <img src="README_assets/projects.png" width="100%" alt="Featured Projects"> |
-| 💻 *Servicios — Code Editor Simulator* | 🚀 *Proyectos — Featured Works* |
+| <img src="README_assets/home.png" width="100%" alt="Hero Pinned Portal" /> | <img src="README_assets/skills.png" width="100%" alt="Skills Dual Marquee & Matrix" /> |
+| **01 · Hero** — *Pinned B&amp;W-to-Color Portal &amp; Split Condensed Display* | **02 · Skills** — *Continuous Dual Marquee &amp; Architectural Icon Matrix* |
+| <img src="README_assets/services.png" width="100%" alt="Services Interactive Code Simulator" /> | <img src="README_assets/projects.png" width="100%" alt="Projects Sticky Horizontal Showcase" /> |
+| **03 · Services** — *Interactive Cards &amp; One Dark Pro Code Simulator* | **04 · Projects** — *Sticky Horizontal Scroll, Dynamic Backdrop &amp; Case Study Modal* |
 
-<br>
+<br />
 
-<img src="README_assets/contact.png" width="60%" alt="Contact Section">
-<br>
-📬 *Contacto — Get in Touch*
+<img src="README_assets/contact.png" width="72%" alt="Contact Editorial Form & 3D Geodesic Sphere" />
+<br />
+**05 · Contact &amp; Footer** — *Hairline Editorial Form, Auto-Growing Textarea &amp; 3D Geodesic Sphere*
 
 </div>
 
@@ -37,28 +42,40 @@
 
 ## ✨ Overview
 
-This project is a high-end personal portfolio engineered to demonstrate technical craftsmanship, creative design, and fullstack capabilities. Built with **React 19** and **TypeScript**, it delivers a fluid user experience enhanced by **GSAP** micro-interactions and complete bilingual internationalization.
+Personal developer portfolio crafted with a **Dark Minimalist Editorial** aesthetic, pairing monumental ultra-condensed typography with scroll-choreographed animations, a custom **3D geodesic icosphere canvas**, and silky **Lenis** smooth scrolling across **Monitor, Notebook, and Mobile** viewports.
 
-### 🌟 Key Highlights
+### Key Highlights
 
-- **🌑 Premium Dark Aesthetic**: Custom-curated dark palette with neon accents, glassmorphism, and responsive layout math.
-- **🌐 Dual Language Support (ES / EN)**: Full internationalization powered by `react-i18next` with real-time flag switching.
-- **🎬 Advanced GSAP Animations**: Smooth entrance animations, scroll-triggered reveals, and interactive cursor states.
-- **💻 Interactive Code Simulator**: Custom IDE simulator showcasing live typed code execution for service highlights.
-- **📱 Fully Responsive & Fast**: Optimized cross-browser compatibility across desktop, tablet, and mobile devices.
-- **📦 Clean Architecture**: Modular component organization, typed constants, and scalable translation catalogs.
+- **🌐 3D Geodesic Icosphere Canvas**: Custom perspective 3D Canvas (`162` vertices, `320` triangles) that opens in the Hero as a floating constellation with **16 monochrome tech logos**, morphing into glowing dots and assembling into a rotating 3D sphere on scroll.
+- **🎬 Pinned Hero Portal**: Scroll-scrubbed tilted portrait that un-rotates, zooms out, transitions from high-contrast B&amp;W to original color, and parts monumental `RAMIRO / LACCI.` display typography.
+- **🎞️ Sticky Horizontal Projects Gallery**: Scroll-linked horizontal track starting on **Featured** works with dynamic category filters (`layoutId`), colossal scrolling backdrop typography, scroll-velocity skew, internal image parallax, and an animated **Case Study Modal**.
+- **♾️ Dual Opposing Skills Marquee**: Continuous GPU-composited marquee rows paired with an architectural icon matrix.
+- **💻 Interactive VS Code Simulator**: Fixed-height TypeScript editor with One Dark Pro syntax highlighting synced to each Service card.
+- **🌍 Bilingual (ES / EN) &amp; Dual Mail Flow**: Real-time language switching via `react-i18next`, plus `EmailJS` (notification + autoresponder) with `Web3Forms` fallback.
+- **📐 Tailored 3-Tier Responsiveness**: Dedicated scaling rules for large monitors (`>1560px`), notebooks (`992px–1560px`), and mobile (`<=991px`) with a right-side slide-in drawer and `prefers-reduced-motion` support.
+
+---
+
+## 🎨 Design System (60 / 30 / 10)
+
+| Role | Token | Value | Usage |
+| :--- | :--- | :--- | :--- |
+| **60% Base** | Thunder Grey | `#232529` / `#1A1C20` | Canvas background, surfaces &amp; depth |
+| **30% Structure** | Moonlight Silver | `#C5C9CE` / `#F4F6F8` | Body copy, hairlines &amp; high-contrast display |
+| **10% Accent** | Electric Aqua | `#00E1F0` | Primary CTAs, active indicators &amp; 3D sphere highlights |
+| **Typography** | Display / Body / Mono | `Big Shoulders Display` · `Outfit` · `JetBrains Mono` | Monumental editorial hierarchy |
 
 ---
 
 ## 🛠️ Tech Stack
 
-| Category | Technologies Used |
+| Category | Technologies |
 | :--- | :--- |
-| **Frontend Framework** | React 19, TypeScript |
-| **Build & Tooling** | Vite, pnpm |
-| **Animations & FX** | GSAP 3 (ScrollTrigger), Typed.js, Lucide Icons |
-| **Localization** | i18next, react-i18next |
-| **Icons & Styling** | Boxicons, Lucide React, Vanilla CSS Design System |
+| **Core** | React 19, TypeScript 5.9, Vite 7 |
+| **Motion &amp; Scroll** | Motion (`motion/react`), Lenis Smooth Scroll, Custom 3D Canvas |
+| **Internationalization** | `i18next`, `react-i18next` (ES / EN) |
+| **Contact &amp; Delivery** | `@emailjs/browser`, Web3Forms fallback, Netlify |
+| **Icons &amp; Styling** | Lucide React, Boxicons, Custom CSS Design System |
 
 ---
 
@@ -67,64 +84,63 @@ This project is a high-end personal portfolio engineered to demonstrate technica
 ```text
 Portfolio/
 ├── public/
-│   ├── images/          # Project & service screenshots
-│   ├── logo/            # Developer brand logo assets
-│   └── flags/           # Language switcher SVG flags
+│   ├── cv_pdf/               # CV PDF with clean metadata (CV-Ramiro-Lacci.pdf)
+│   ├── images/               # Project preview screenshots
+│   ├── logo/                 # Brand logo assets
+│   └── profile_photo/        # Hero editorial portrait
 ├── src/
-│   ├── components/      # Modular UI components (Hero, Skills, Services, Projects, Contact)
-│   ├── constants.ts     # Centralized project data & skills registry
-│   ├── i18n.ts          # Internationalization configuration
-│   ├── index.css        # Core design system & global styling
-│   ├── translations_es.json # Spanish copy catalog
-│   └── translations_en.json # English copy catalog
-└── README_assets/       # Showcase screenshots for documentation
+│   ├── components/           # Navbar, Hero, Skills, Services, CodeEditorSimulator, Projects, Contact, TechIcon
+│   ├── motion/               # AmbientBackground (3D Sphere), SmoothScroll, SectionTransition, Magnetic, Reveal, ScrollProgress, presets
+│   ├── constants.ts          # Projects, skills, social & contact configuration
+│   ├── i18n.ts               # i18next initialization
+│   ├── index.css             # 60/30/10 editorial design system & 3-tier responsive layers
+│   ├── translations_en.json  # English catalog
+│   └── translations_es.json  # Spanish catalog
+├── README_assets/            # Documentation gallery screenshots
+└── netlify.toml              # Netlify build, SPA redirects & cache headers
 ```
 
 ---
 
 ## 🚀 Getting Started
 
-To run this repository locally on your machine, follow these steps:
-
 ### Prerequisites
-- **Node.js**: v18.0.0 or higher
-- **pnpm** (or `npm` / `yarn`)
+- **Node.js** `v20+`
+- **pnpm** (recommended, matches Netlify config) or `npm`
 
-### Installation
+### Local Development
 
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/ramirolacci/Portfolio.git
-   cd Portfolio
-   ```
+```bash
+# 1. Clone the repository
+git clone https://github.com/ramirolacci/Portfolio.git
+cd Portfolio
 
-2. **Install dependencies**
-   ```bash
-   pnpm install
-   ```
+# 2. Install dependencies
+pnpm install
 
-3. **Start the development server**
-   ```bash
-   pnpm run dev
-   ```
+# 3. Configure environment variables (optional for EmailJS)
+cp .env.example .env
 
-4. **Build for production**
-   ```bash
-   pnpm run build
-   ```
+# 4. Run dev server
+pnpm run dev
+
+# 5. Build for production
+pnpm run build
+```
 
 ---
 
-## 📬 Contact & Connect
+## 📬 Contact &amp; Links
 
 <div align="center">
 
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/ramiro-lacci-20386026a/)
-[![GitHub](https://img.shields.io/badge/GitHub-100000?style=for-the-badge&logo=github&logoColor=white)](https://github.com/ramirolacci)
-[![WhatsApp](https://img.shields.io/badge/WhatsApp-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)](https://wa.link/a1bh6y)
+[![Portfolio](https://img.shields.io/badge/Portfolio-00E1F0?style=for-the-badge&logo=netlify&logoColor=111317)](https://ramirolacci-portfolio.netlify.app/)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-232529?style=for-the-badge&logo=linkedin&logoColor=00E1F0)](https://www.linkedin.com/in/ramiro-lacci-20386026a/)
+[![GitHub](https://img.shields.io/badge/GitHub-232529?style=for-the-badge&logo=github&logoColor=C5C9CE)](https://github.com/ramirolacci)
+[![WhatsApp](https://img.shields.io/badge/WhatsApp-232529?style=for-the-badge&logo=whatsapp&logoColor=00E1F0)](https://wa.me/5493876117799?text=Hola%20Ramiro%2C%20vi%20tu%20portfolio%20y%20me%20gustar%C3%ADa%20charlar%20sobre%20un%20proyecto%20o%20propuesta.)
 
-<br>
+<br />
 
-Developed with ❤️ by **Ramiro Lacci**
+Designed &amp; engineered by **Ramiro Lacci** · Argentina
 
 </div>

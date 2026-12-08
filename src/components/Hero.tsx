@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence, useScroll, useTransform } from 'motion/react';
 import { ArrowDown, Check, Copy, Download, Mail } from 'lucide-react';
 import { GITHUB_REPO, LINKEDIN_PROFILE, WHATSAPP_LINK, EMAIL } from '../constants';
-import { HeroCodeBackdrop } from '../motion/HeroCodeBackdrop';
 import { useSmoothScroll } from '../motion/SmoothScroll';
 import { EDITORIAL_EASE, SNAPPY_SPRING } from '../motion/presets';
 
@@ -61,8 +60,6 @@ const Hero: React.FC = () => {
 
   return (
     <section className="hero" id="home" ref={heroRef}>
-      <HeroCodeBackdrop targetRef={heroRef} />
-
       <div className="hero-container">
         <motion.div
           className="hero-content"

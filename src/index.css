@@ -131,71 +131,20 @@ main {
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 0%, #2a2d33 0%, var(--bg-base) 52%, var(--bg-deep) 100%);
+  background-color: var(--bg-base);
 }
 
-.ambient-orb {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  border-radius: 50%;
-  will-change: transform;
-}
-
-.ambient-orb--primary {
-  width: min(56vw, 680px);
-  height: min(56vw, 680px);
-  margin-top: calc(min(56vw, 680px) / -2);
-  margin-left: calc(min(56vw, 680px) / -2);
-  background: radial-gradient(
-    circle at 38% 36%,
-    rgba(var(--aqua-rgb), 0.34) 0%,
-    rgba(var(--aqua-rgb), 0.14) 28%,
-    rgba(197, 201, 206, 0.08) 54%,
-    transparent 74%
-  );
-  filter: blur(56px);
-}
-
-.ambient-orb--secondary {
-  width: min(48vw, 560px);
-  height: min(48vw, 560px);
-  margin-top: calc(min(48vw, 560px) / -2);
-  margin-left: calc(min(48vw, 560px) / -2);
-  background: radial-gradient(
-    circle at 55% 45%,
-    rgba(197, 201, 206, 0.16) 0%,
-    rgba(var(--aqua-rgb), 0.06) 42%,
-    transparent 72%
-  );
-  filter: blur(68px);
-}
-
-.ambient-ring {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: min(76vw, 900px);
-  height: min(76vw, 900px);
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  border: 1px solid rgba(197, 201, 206, 0.06);
-  box-shadow: inset 0 0 80px rgba(var(--aqua-rgb), 0.03);
-  will-change: transform, opacity;
+.ambient-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .ambient-vignette {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 50% 50%, transparent 48%, rgba(15, 17, 20, 0.58) 100%);
-}
-
-.ambient-grain {
-  position: absolute;
-  inset: 0;
-  opacity: 0.035;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 180px 180px;
+  background: radial-gradient(circle at 50% 50%, transparent 55%, rgba(15, 17, 20, 0.42) 100%);
+  pointer-events: none;
 }
 
 /* ==========================================================================
@@ -521,7 +470,7 @@ main {
 }
 
 /* ==========================================================================
-   Hero Section + Subtle Hero-Only Code Backdrop
+   Hero Section
    ========================================================================== */
 
 .hero {
@@ -531,55 +480,6 @@ main {
   align-items: center;
   padding: 7.5rem 0 4.5rem;
   overflow: clip;
-}
-
-.hero-code-backdrop {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 45%, #000 18%, transparent 78%);
-  mask-image: radial-gradient(ellipse 75% 65% at 50% 45%, #000 18%, transparent 78%);
-  will-change: transform, opacity;
-}
-
-.hero-code-grid {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(to right, rgba(197, 201, 206, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(197, 201, 206, 0.045) 1px, transparent 1px);
-  background-size: 64px 64px;
-}
-
-.hero-code-snippets {
-  position: relative;
-  width: min(1160px, 92vw);
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  font-family: var(--font-mono);
-  font-size: clamp(0.72rem, 1.05vw, 0.88rem);
-  color: var(--silver);
-  user-select: none;
-}
-
-.hero-code-line {
-  display: flex;
-  align-items: baseline;
-  gap: 1.25rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.hero-code-lineno {
-  color: var(--aqua);
-  opacity: 0.55;
-  font-size: 0.72rem;
 }
 
 .hero-container {

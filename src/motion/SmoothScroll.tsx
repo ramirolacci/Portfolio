@@ -27,10 +27,11 @@ export const SmoothScroll: React.FC<SmoothScrollProps> = ({ children }) => {
     if (prefersReduced) return;
 
     const lenis = new Lenis({
-      duration: 1.15,
+      duration: 1.35,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
-      touchMultiplier: 1.4,
+      wheelMultiplier: 0.72,
+      touchMultiplier: 1.1,
     });
 
     lenisRef.current = lenis;

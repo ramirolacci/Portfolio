@@ -147,7 +147,7 @@ const Contact: React.FC = () => {
               <div className="form-row-2">
                 <div className="form-field">
                   <label htmlFor="full_name" className="form-label">
-                    01 / {t('full_name_input')}
+                    <span className="form-label-num">01 /</span> {t('full_name_input')}
                   </label>
                   <input
                     type="text"
@@ -160,7 +160,7 @@ const Contact: React.FC = () => {
                 </div>
                 <div className="form-field">
                   <label htmlFor="email" className="form-label">
-                    02 / {t('email_input')}
+                    <span className="form-label-num">02 /</span> {t('email_input')}
                   </label>
                   <input
                     type="email"
@@ -176,7 +176,7 @@ const Contact: React.FC = () => {
               <div className="form-row-2">
                 <div className="form-field">
                   <label htmlFor="phone_number" className="form-label">
-                    03 / {t('phone_number_input')}
+                    <span className="form-label-num">03 /</span> {t('phone_number_input')}
                   </label>
                   <input
                     type="tel"
@@ -188,7 +188,7 @@ const Contact: React.FC = () => {
                 </div>
                 <div className="form-field">
                   <label htmlFor="subject" className="form-label">
-                    04 / {t('subject_input')}
+                    <span className="form-label-num">04 /</span> {t('subject_input')}
                   </label>
                   <input
                     type="text"
@@ -202,7 +202,7 @@ const Contact: React.FC = () => {
 
               <div className="form-field">
                 <label htmlFor="message" className="form-label">
-                  05 / {t('your_message_input')}
+                  <span className="form-label-num">05 /</span> {t('your_message_input')}
                 </label>
                 <textarea
                   ref={textareaRef}

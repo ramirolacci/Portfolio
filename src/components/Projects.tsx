@@ -31,6 +31,7 @@ interface KineticCardProps {
   index: number;
   total: number;
   isDesktop: boolean;
+  arcAmplitude: number;
   progress: MotionValue<number>;
   skewX: MotionValue<number>;
   onSelect: (project: Project) => void;
@@ -41,24 +42,25 @@ const ProjectKineticCard: React.FC<KineticCardProps> = ({
   index,
   total,
   isDesktop,
+  arcAmplitude,
   progress,
   skewX,
   onSelect,
 }) => {
   const { t } = useTranslation();
 
-  // Mateo Marconi-inspired subtle kinetic arc & tilt as each card travels across the stage
+  // Mateo Marconi-inspired subtle kinetic arc & tilt scaled to viewport height
   const centerPoint = total > 1 ? index / (total - 1) : 0.5;
   const tiltDir = index % 2 === 0 ? 1 : -1;
 
   const cardY = useTransform(progress, (v) => {
     const dist = v - centerPoint;
-    return Math.sin(dist * Math.PI * 1.4) * 26 * tiltDir;
+    return Math.sin(dist * Math.PI * 1.4) * arcAmplitude * tiltDir;
   });
 
   const cardRotate = useTransform(progress, (v) => {
     const dist = Math.max(-1, Math.min(1, (v - centerPoint) * 1.6));
-    return dist * 3.4 * tiltDir;
+    return dist * (arcAmplitude <= 16 ? 2.2 : 3.4) * tiltDir;
   });
 
   // Internal image horizontal parallax inside each card frame
@@ -174,6 +176,9 @@ const Projects: React.FC = () => {
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth > 991 : true
   );
+  const [arcAmplitude, setArcAmplitude] = useState(() =>
+    typeof window !== 'undefined' && (window.innerHeight <= 860 || window.innerWidth <= 1560) ? 14 : 26
+  );
   const [maxTranslate, setMaxTranslate] = useState(0);
   const [outerHeight, setOuterHeight] = useState<number | undefined>(undefined);
 
@@ -194,6 +199,7 @@ const Projects: React.FC = () => {
   useEffect(() => {
     const handleResize = () => {
       setIsDesktop(window.innerWidth > 991);
+      setArcAmplitude(window.innerHeight <= 860 || window.innerWidth <= 1560 ? 14 : 26);
     };
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
@@ -378,6 +384,7 @@ const Projects: React.FC = () => {
                   index={index}
                   total={filteredProjects.length}
                   isDesktop={isDesktop}
+                  arcAmplitude={arcAmplitude}
                   progress={smoothProgress}
                   skewX={smoothSkew}
                   onSelect={setSelectedProject}

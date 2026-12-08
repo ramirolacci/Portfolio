@@ -4,12 +4,13 @@ import { Menu, X } from 'lucide-react';
 import { motion, AnimatePresence, useScroll, useMotionValueEvent } from 'motion/react';
 import { useSmoothScroll } from '../motion/SmoothScroll';
 import { EDITORIAL_EASE, SNAPPY_SPRING } from '../motion/presets';
+import { GITHUB_REPO, LINKEDIN_PROFILE, WHATSAPP_LINK } from '../constants';
 
 const SECTIONS = ['home', 'skills', 'services', 'projects', 'contact'] as const;
 
 const Navbar: React.FC = () => {
   const { t, i18n } = useTranslation();
-  const { scrollTo } = useSmoothScroll();
+  const { scrollTo, stop, start } = useSmoothScroll();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('home');
   const [isScrolled, setIsScrolled] = useState(false);
@@ -61,6 +62,25 @@ const Navbar: React.FC = () => {
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  // Pause Lenis & lock body scroll while mobile drawer is open
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsMenuOpen(false);
+    };
+
+    if (isMenuOpen) {
+      stop();
+      document.body.style.overflow = 'hidden';
+      window.addEventListener('keydown', onKeyDown);
+    }
+
+    return () => {
+      start();
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isMenuOpen, stop, start]);
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     e.preventDefault();
@@ -156,32 +176,71 @@ const Navbar: React.FC = () => {
         </div>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Mobile Right-Side Editorial Slide-In Drawer */}
       <AnimatePresence>
         {isMenuOpen && (
-          <motion.nav
-            className="navbar-mobile"
-            initial={{ opacity: 0, y: -12, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -12, scale: 0.98 }}
-            transition={{ duration: 0.28, ease: EDITORIAL_EASE }}
-            aria-label="Mobile navigation"
-          >
-            {navItems.map((item, idx) => (
-              <motion.a
-                key={item.id}
-                href={`#${item.id}`}
-                className={`mobile-nav-link ${activeSection === item.id ? 'mobile-nav-link--active' : ''}`}
-                onClick={(e) => handleNavClick(e, item.id)}
-                initial={{ opacity: 0, x: -12 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: idx * 0.04, duration: 0.3, ease: EDITORIAL_EASE }}
-              >
-                <span className="mobile-nav-index">{String(idx + 1).padStart(2, '0')}</span>
-                <span>{item.label}</span>
-              </motion.a>
-            ))}
-          </motion.nav>
+          <>
+            <motion.div
+              className="mobile-drawer-backdrop"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.28 }}
+              onClick={() => setIsMenuOpen(false)}
+              aria-hidden="true"
+            />
+            <motion.aside
+              className="mobile-drawer"
+              initial={{ x: '100%' }}
+              animate={{ x: '0%' }}
+              exit={{ x: '100%' }}
+              transition={{ duration: 0.38, ease: EDITORIAL_EASE }}
+              aria-label="Mobile navigation"
+            >
+              <div className="mobile-drawer-header">
+                <span className="mobile-drawer-label">NAVIGATION</span>
+                <button
+                  type="button"
+                  className="mobile-drawer-close"
+                  onClick={() => setIsMenuOpen(false)}
+                  aria-label="Close menu"
+                >
+                  <X size={22} />
+                </button>
+              </div>
+
+              <nav className="mobile-drawer-nav">
+                {navItems.map((item, idx) => (
+                  <motion.a
+                    key={item.id}
+                    href={`#${item.id}`}
+                    className={`mobile-nav-link ${activeSection === item.id ? 'mobile-nav-link--active' : ''}`}
+                    onClick={(e) => handleNavClick(e, item.id)}
+                    initial={{ opacity: 0, x: 24 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.08 + idx * 0.05, duration: 0.35, ease: EDITORIAL_EASE }}
+                  >
+                    <span className="mobile-nav-index">{String(idx + 1).padStart(2, '0')}</span>
+                    <span>{item.label}</span>
+                  </motion.a>
+                ))}
+              </nav>
+
+              <div className="mobile-drawer-footer">
+                <div className="hero-socials">
+                  <a href={LINKEDIN_PROFILE} target="_blank" rel="noreferrer" aria-label="LinkedIn" className="social-pill">
+                    <i className="bx bxl-linkedin" />
+                  </a>
+                  <a href={GITHUB_REPO} target="_blank" rel="noreferrer" aria-label="GitHub" className="social-pill">
+                    <i className="bx bxl-github" />
+                  </a>
+                  <a href={WHATSAPP_LINK} target="_blank" rel="noreferrer" aria-label="WhatsApp" className="social-pill">
+                    <i className="bx bxl-whatsapp" />
+                  </a>
+                </div>
+              </div>
+            </motion.aside>
+          </>
         )}
       </AnimatePresence>
     </motion.header>

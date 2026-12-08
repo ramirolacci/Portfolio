@@ -332,10 +332,10 @@ export const AmbientBackground: React.FC = () => {
       const minDim = Math.min(width, height);
 
       // Assembly choreography begins right as the Hero portrait dissolves into view:
-      // - During Hero portrait zoom: logos & dots remain floating ready behind it
+      // - During Hero portrait zoom (Desktop & Mobile): logos & dots remain floating ready behind it
       // - As portrait fades out into Skills: logos visibly shrink into dots, converge & form the 3D sphere
-      const assemblyStart = heroScrollSpan > 100 ? heroScrollSpan * 0.88 : 24;
-      const assemblyRange = Math.max(height * 0.85, 520);
+      const assemblyStart = heroScrollSpan > 100 ? heroScrollSpan * 0.85 : 24;
+      const assemblyRange = width <= 991 ? Math.max(height * 0.65, 380) : Math.max(height * 0.85, 520);
       const assemblyT = clamp01((currentScrollY - assemblyStart) / assemblyRange);
 
       const assemble = prefersReduced ? 1 : smoothstep(0.05, 0.92, assemblyT);

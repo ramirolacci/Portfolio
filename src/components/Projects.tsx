@@ -14,7 +14,7 @@ import { PROJECTS } from '../constants';
 import type { Project } from '../types';
 import TechIcon, { getTechDetails } from './TechIcon';
 import { useSmoothScroll } from '../motion/SmoothScroll';
-import { EDITORIAL_EASE, SMOOTH_SCROLL_SPRING, SNAPPY_SPRING, VIEWPORT_ONCE } from '../motion/presets';
+import { EDITORIAL_EASE, SMOOTH_SCROLL_SPRING, SNAPPY_SPRING } from '../motion/presets';
 
 type FilterType = 'featured' | 'all' | 'frontend' | 'fullstack' | 'interactive';
 
@@ -41,7 +41,6 @@ const ProjectKineticCard: React.FC<KineticCardProps> = ({
   project,
   index,
   total,
-  isDesktop,
   arcAmplitude,
   progress,
   skewX,
@@ -49,7 +48,7 @@ const ProjectKineticCard: React.FC<KineticCardProps> = ({
 }) => {
   const { t } = useTranslation();
 
-  // Mateo Marconi-inspired subtle kinetic arc & tilt scaled to viewport height
+  // Mateo Marconi-inspired subtle kinetic arc & tilt scaled to viewport
   const centerPoint = total > 1 ? index / (total - 1) : 0.5;
   const tiltDir = index % 2 === 0 ? 1 : -1;
 
@@ -60,7 +59,8 @@ const ProjectKineticCard: React.FC<KineticCardProps> = ({
 
   const cardRotate = useTransform(progress, (v) => {
     const dist = Math.max(-1, Math.min(1, (v - centerPoint) * 1.6));
-    return dist * (arcAmplitude <= 16 ? 2.2 : 3.4) * tiltDir;
+    const maxAngle = arcAmplitude <= 12 ? 1.8 : arcAmplitude <= 16 ? 2.2 : 3.4;
+    return dist * maxAngle * tiltDir;
   });
 
   // Internal image horizontal parallax inside each card frame
@@ -69,11 +69,9 @@ const ProjectKineticCard: React.FC<KineticCardProps> = ({
   return (
     <motion.article
       className="project-card"
-      style={isDesktop ? { y: cardY, rotate: cardRotate, skewX } : undefined}
-      initial={isDesktop ? { opacity: 0, y: 24 } : { opacity: 0, y: 28 }}
-      animate={isDesktop ? { opacity: 1, y: 0 } : undefined}
-      whileInView={!isDesktop ? { opacity: 1, y: 0 } : undefined}
-      viewport={VIEWPORT_ONCE}
+      style={{ y: cardY, rotate: cardRotate, skewX }}
+      initial={{ opacity: 0, y: 24 }}
+      animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.55, delay: Math.min(index * 0.05, 0.25), ease: EDITORIAL_EASE }}
     >
       <div
@@ -94,7 +92,7 @@ const ProjectKineticCard: React.FC<KineticCardProps> = ({
           alt={project.title}
           loading="lazy"
           className="project-card-img"
-          style={isDesktop ? { x: imgX, scale: 1.14 } : undefined}
+          style={{ x: imgX, scale: 1.14 }}
         />
         <div className="project-card-media-overlay">
           <span className="project-card-view-pill">
@@ -176,9 +174,11 @@ const Projects: React.FC = () => {
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth > 991 : true
   );
-  const [arcAmplitude, setArcAmplitude] = useState(() =>
-    typeof window !== 'undefined' && (window.innerHeight <= 860 || window.innerWidth <= 1560) ? 14 : 26
-  );
+  const [arcAmplitude, setArcAmplitude] = useState(() => {
+    if (typeof window === 'undefined') return 26;
+    if (window.innerWidth <= 991) return 10;
+    return window.innerHeight <= 860 || window.innerWidth <= 1560 ? 14 : 26;
+  });
   const [maxTranslate, setMaxTranslate] = useState(0);
   const [outerHeight, setOuterHeight] = useState<number | undefined>(undefined);
 
@@ -198,20 +198,15 @@ const Projects: React.FC = () => {
 
   useEffect(() => {
     const handleResize = () => {
-      setIsDesktop(window.innerWidth > 991);
-      setArcAmplitude(window.innerHeight <= 860 || window.innerWidth <= 1560 ? 14 : 26);
+      const desktop = window.innerWidth > 991;
+      setIsDesktop(desktop);
+      setArcAmplitude(!desktop ? 10 : window.innerHeight <= 860 || window.innerWidth <= 1560 ? 14 : 26);
     };
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
   useLayoutEffect(() => {
-    if (!isDesktop) {
-      setMaxTranslate(0);
-      setOuterHeight(undefined);
-      return;
-    }
-
     const measure = () => {
       const track = trackRef.current;
       const viewport = viewportRef.current;
@@ -219,7 +214,18 @@ const Projects: React.FC = () => {
 
       const overflow = Math.max(0, track.scrollWidth - viewport.clientWidth);
       setMaxTranslate(overflow);
-      // Generous, cinematic scroll runway (minimum ~2.6 viewports when featured so the giant title glides smoothly)
+
+      if (!isDesktop) {
+        // Snappy, touch-friendly horizontal scroll runway on mobile
+        const mobileHeight =
+          overflow > 0
+            ? Math.max(window.innerHeight * 1.9, window.innerHeight + overflow * 0.72)
+            : window.innerHeight * 1.3;
+        setOuterHeight(mobileHeight);
+        return;
+      }
+
+      // Desktop & Notebook runway (100% untouched)
       const computedHeight =
         overflow > 0
           ? Math.max(window.innerHeight * 2.5, window.innerHeight + overflow * 1.05)
@@ -261,7 +267,7 @@ const Projects: React.FC = () => {
   const handleFilterChange = (newFilter: FilterType) => {
     if (newFilter === activeFilter) return;
     setActiveFilter(newFilter);
-    if (isDesktop && outerRef.current) {
+    if (outerRef.current) {
       const rect = outerRef.current.getBoundingClientRect();
       if (rect.top < 0) {
         scrollTo('#projects', { offset: 0, duration: 0.6 });
@@ -291,36 +297,34 @@ const Projects: React.FC = () => {
     <section className="projects-section" id="projects">
       <div
         ref={outerRef}
-        className={`projects-scroll-outer ${isDesktop ? 'projects-scroll-outer--sticky' : ''}`}
-        style={isDesktop && outerHeight ? { height: `${outerHeight}px` } : undefined}
+        className="projects-scroll-outer projects-scroll-outer--sticky"
+        style={outerHeight ? { height: `${outerHeight}px` } : undefined}
       >
-        <div className={isDesktop ? 'projects-sticky-stage' : 'projects-mobile-stage'}>
-          {/* Colossal Mateo Marconi Horizontal Backdrop Typography (Desktop) */}
-          {isDesktop && (
-            <motion.div
-              className="projects-giant-backdrop"
-              style={{ x: backdropX }}
-              aria-hidden="true"
-            >
-              <AnimatePresence mode="wait">
-                <motion.span
-                  key={`${activeFilter}-${i18n.language}`}
-                  initial={{ opacity: 0, y: 24 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -24 }}
-                  transition={{ duration: 0.35, ease: EDITORIAL_EASE }}
-                  style={{ display: 'inline-block' }}
-                >
-                  <span>
-                    {i18n.language.startsWith('es')
-                      ? BACKDROP_TITLES[activeFilter].es
-                      : BACKDROP_TITLES[activeFilter].en}
-                  </span>
-                  <span className="projects-giant-outline"> · SELECTED WORK</span>
-                </motion.span>
-              </AnimatePresence>
-            </motion.div>
-          )}
+        <div className="projects-sticky-stage">
+          {/* Colossal Mateo Marconi Horizontal Backdrop Typography (Desktop + Mobile kinetic watermark) */}
+          <motion.div
+            className="projects-giant-backdrop"
+            style={{ x: backdropX }}
+            aria-hidden="true"
+          >
+            <AnimatePresence mode="wait">
+              <motion.span
+                key={`${activeFilter}-${i18n.language}`}
+                initial={{ opacity: 0, y: 24 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -24 }}
+                transition={{ duration: 0.35, ease: EDITORIAL_EASE }}
+                style={{ display: 'inline-block' }}
+              >
+                <span>
+                  {i18n.language.startsWith('es')
+                    ? BACKDROP_TITLES[activeFilter].es
+                    : BACKDROP_TITLES[activeFilter].en}
+                </span>
+                <span className="projects-giant-outline"> · SELECTED WORK</span>
+              </motion.span>
+            </AnimatePresence>
+          </motion.div>
 
           <div className="section-container projects-header-wrap">
             <div className="projects-header-top">
@@ -359,23 +363,21 @@ const Projects: React.FC = () => {
               </div>
             </div>
 
-            {isDesktop && (
-              <div className="projects-progress-row" aria-hidden="true">
-                <div className="projects-progress-rail">
-                  <motion.div
-                    className="projects-progress-fill"
-                    style={{ scaleX: smoothProgress }}
-                  />
-                </div>
+            <div className="projects-progress-row" aria-hidden="true">
+              <div className="projects-progress-rail">
+                <motion.div
+                  className="projects-progress-fill"
+                  style={{ scaleX: smoothProgress }}
+                />
               </div>
-            )}
+            </div>
           </div>
 
           <div ref={viewportRef} className="projects-track-viewport">
             <motion.div
               ref={trackRef}
               className="projects-track"
-              style={isDesktop ? { x: trackX } : undefined}
+              style={{ x: trackX }}
             >
               {filteredProjects.map((project, index) => (
                 <ProjectKineticCard

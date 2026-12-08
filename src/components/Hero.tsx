@@ -25,6 +25,7 @@ const HERO_SPRING = { stiffness: 110, damping: 28, mass: 0.45 };
 const Hero: React.FC = () => {
   const { t, i18n } = useTranslation();
   const heroOuterRef = useRef<HTMLDivElement>(null);
+  const mobileOuterRef = useRef<HTMLDivElement>(null);
   const [roleIndex, setRoleIndex] = useState(0);
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth > 991 : true
@@ -45,21 +46,27 @@ const Hero: React.FC = () => {
     return () => window.clearInterval(interval);
   }, [roles.length]);
 
+  // Desktop scroll progress (untouched for Monitor & Notebook)
   const { scrollYProgress } = useScroll({
     target: heroOuterRef,
     offset: ['start start', 'end end'],
   });
-
   const p = useSpring(scrollYProgress, HERO_SPRING);
 
-  // 1. Monumental split typography explodes outward & scales into camera (Mateo Marconi signature)
+  // Mobile pinned portal scroll progress (190svh snappy touch-friendly choreography)
+  const { scrollYProgress: mobileScrollProgress } = useScroll({
+    target: mobileOuterRef,
+    offset: ['start start', 'end end'],
+  });
+  const mp = useSpring(mobileScrollProgress, HERO_SPRING);
+
+  // ── Desktop Transforms (100% untouched) ──
   const leftWordX = useTransform(p, [0, 0.85], ['0vw', '-110vw']);
   const rightWordX = useTransform(p, [0, 0.85], ['0vw', '110vw']);
   const wordsY = useTransform(p, [0, 0.85], ['0vh', '16vh']);
   const wordsScale = useTransform(p, [0, 0.85], [1, 4.6]);
   const wordsOpacity = useTransform(p, [0, 0.62, 0.82], [1, 0.85, 0]);
 
-  // 2. Central tilted portrait un-rotates, expands clip-path to full viewport & zooms out
   const portalRotate = useTransform(p, [0, 0.82], [22, 0]);
   const portalClip = useTransform(p, (v) => {
     const tNorm = Math.min(1, Math.max(0, v / 0.82));
@@ -73,76 +80,151 @@ const Hero: React.FC = () => {
   const portalImgFilter = useTransform(p, (v) => {
     const tColor = Math.min(1, Math.max(0, v / 0.68));
     const gray = (100 * (1 - tColor)).toFixed(1);
-    const contrast = (1.12 - 0.10 * tColor).toFixed(2);
+    const contrast = (1.12 - 0.1 * tColor).toFixed(2);
     const brightness = (0.84 + 0.14 * tColor).toFixed(2);
     return `grayscale(${gray}%) contrast(${contrast}) brightness(${brightness})`;
   });
-
-  // 3. Portrait dissolves directly into the live 3D canvas so the floating logos assemble in full view
   const portalOpacity = useTransform(p, [0, 0.72, 0.98], [1, 1, 0]);
-
-  // 4. Bottom editorial bar fades cleanly while the portrait opens full-bleed
   const bottomBarOpacity = useTransform(p, [0, 0.25, 0.48], [1, 0.45, 0]);
   const bottomBarY = useTransform(p, [0, 0.48], [0, 32]);
 
-  // Mobile: clean, immediate editorial layout without 250vh scroll-pinning
+  // ── Mobile Transforms (matching editorial magic, tuned for vertical portrait screens) ──
+  const mTopWordX = useTransform(mp, [0, 0.8], ['0vw', '-85vw']);
+  const mBotWordX = useTransform(mp, [0, 0.8], ['0vw', '85vw']);
+  const mWordsScale = useTransform(mp, [0, 0.8], [1, 2.6]);
+  const mWordsOpacity = useTransform(mp, [0, 0.55, 0.78], [1, 0.8, 0]);
+
+  const mPortalRotate = useTransform(mp, [0, 0.78], [14, 0]);
+  const mPortalClip = useTransform(mp, (v) => {
+    const tNorm = Math.min(1, Math.max(0, v / 0.78));
+    const x1 = (16 * (1 - tNorm)).toFixed(2);
+    const x2 = (84 + 16 * tNorm).toFixed(2);
+    const y1 = (18 * (1 - tNorm)).toFixed(2);
+    const y2 = (76 + 24 * tNorm).toFixed(2);
+    return `polygon(${x1}% ${y1}%, ${x2}% ${y1}%, ${x2}% ${y2}%, ${x1}% ${y2}%)`;
+  });
+  const mPortalImgScale = useTransform(mp, [0, 0.78], [1.55, 1.02]);
+  const mPortalImgFilter = useTransform(mp, (v) => {
+    const tColor = Math.min(1, Math.max(0, v / 0.65));
+    const gray = (100 * (1 - tColor)).toFixed(1);
+    const contrast = (1.12 - 0.1 * tColor).toFixed(2);
+    const brightness = (0.84 + 0.14 * tColor).toFixed(2);
+    return `grayscale(${gray}%) contrast(${contrast}) brightness(${brightness})`;
+  });
+  const mPortalOpacity = useTransform(mp, [0, 0.72, 0.98], [1, 1, 0]);
+  const mBottomOpacity = useTransform(mp, [0, 0.28, 0.52], [1, 0.4, 0]);
+  const mBottomY = useTransform(mp, [0, 0.52], [0, 24]);
+
+  // Mobile: Pinned Editorial Portal Hero (same magic as desktop, tuned for touch screens)
   if (!isDesktop) {
     return (
-      <section className="hero-mobile" id="home">
-        <div className="section-container hero-mobile-inner">
-          <div className="hero-mobile-meta">
-            <span>{t('greeting')}</span>
-            <span className="hero-meta-accent">ARGENTINA / AR</span>
-          </div>
-
-          <h1 className="hero-mobile-title">
-            RAMIRO
-            <br />
-            LACCI<span className="hero-dot">.</span>
-          </h1>
-
-          <div className="hero-mobile-portrait">
-            <img
-              src="/profile_photo/imagenlacci.png"
-              alt="Ramiro Lacci - Full Stack & Frontend Developer"
-            />
-          </div>
-
-          <div className="hero-role-row">
-            <span className="hero-role-mask">
-              <AnimatePresence mode="wait">
-                <motion.span
-                  key={`${i18n.language}-${roleIndex}`}
-                  className="hero-role-word"
-                  initial={{ y: '110%', opacity: 0 }}
-                  animate={{ y: '0%', opacity: 1 }}
-                  exit={{ y: '-110%', opacity: 0 }}
-                  transition={{ duration: 0.45, ease: EDITORIAL_EASE }}
-                >
-                  {roles[roleIndex]}
-                </motion.span>
-              </AnimatePresence>
-            </span>
-          </div>
-
-          <p className="hero-bio" id="about-me">
-            {t('about_me')}
-          </p>
-
-          <div className="hero-actions">
-            <a href={`mailto:${EMAIL}`} className="btn-editorial btn-editorial--primary">
-              <Mail size={16} />
-              <span>{t('hire_btn')}</span>
-            </a>
-            <a
-              href="/cv_pdf/CV-Ramiro-Lacci.pdf"
-              target="_blank"
-              rel="noreferrer"
-              className="btn-editorial btn-editorial--secondary"
+      <section className="hero-mobile-pinned" id="home">
+        <div ref={mobileOuterRef} className="hero-mobile-outer">
+          <div className="hero-mobile-sticky">
+            {/* Tilted B&W -> Color Expanding Portrait Portal */}
+            <motion.div
+              className="hero-portal-wrap"
+              style={{
+                rotate: mPortalRotate,
+                clipPath: mPortalClip,
+                opacity: mPortalOpacity,
+              }}
+              initial={{ scale: 0.94 }}
+              animate={{ scale: 1 }}
+              transition={{ duration: 0.95, delay: 0.12, ease: EDITORIAL_EASE }}
             >
-              <FileText size={16} />
-              <span>{t('download_cv_btn')}</span>
-            </a>
+              <motion.img
+                src="/profile_photo/imagenlacci.png"
+                alt="Ramiro Lacci - Full Stack & Frontend Developer"
+                className="hero-portal-img"
+                style={{ scale: mPortalImgScale, filter: mPortalImgFilter }}
+              />
+              <div className="hero-portal-tint" aria-hidden="true" />
+            </motion.div>
+
+            {/* Stacked Monumental Split Typography parting in opposite directions */}
+            <motion.div
+              className="hero-mobile-split"
+              style={{ opacity: mWordsOpacity }}
+            >
+              <motion.h1
+                className="hero-mobile-word hero-mobile-word--top"
+                style={{ x: mTopWordX, scale: mWordsScale }}
+                initial={{ y: 50, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ duration: 0.85, delay: 0.08, ease: EDITORIAL_EASE }}
+              >
+                RAMIRO
+              </motion.h1>
+              <motion.h1
+                className="hero-mobile-word hero-mobile-word--bottom"
+                style={{ x: mBotWordX, scale: mWordsScale }}
+                initial={{ y: 50, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ duration: 0.85, delay: 0.16, ease: EDITORIAL_EASE }}
+              >
+                LACCI<span className="hero-dot">.</span>
+              </motion.h1>
+            </motion.div>
+
+            {/* Editorial Bottom Bar */}
+            <motion.div
+              className="hero-mobile-bottom"
+              style={{ opacity: mBottomOpacity, y: mBottomY }}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.3, ease: EDITORIAL_EASE }}
+            >
+              <div className="hero-mobile-role-wrap">
+                <span className="hero-role-mask">
+                  <AnimatePresence mode="wait">
+                    <motion.span
+                      key={`${i18n.language}-${roleIndex}`}
+                      className="hero-role-word"
+                      initial={{ y: '110%', opacity: 0 }}
+                      animate={{ y: '0%', opacity: 1 }}
+                      exit={{ y: '-110%', opacity: 0 }}
+                      transition={{ duration: 0.45, ease: EDITORIAL_EASE }}
+                    >
+                      {roles[roleIndex]}
+                    </motion.span>
+                  </AnimatePresence>
+                </span>
+                <p className="hero-bottom-sub" id="about-me">
+                  REACT · TYPESCRIPT · NODE.JS
+                </p>
+              </div>
+
+              <div className="hero-mobile-controls">
+                <div className="hero-mobile-ctas">
+                  <a href={`mailto:${EMAIL}`} className="btn-editorial btn-editorial--primary btn-editorial--sm">
+                    <Mail size={14} />
+                    <span>{t('hire_btn')}</span>
+                  </a>
+                  <a
+                    href="/cv_pdf/CV-Ramiro-Lacci.pdf"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn-editorial btn-editorial--secondary btn-editorial--sm"
+                  >
+                    <FileText size={14} />
+                    <span>{t('download_cv_btn')}</span>
+                  </a>
+                </div>
+
+                <div className="hero-socials">
+                  <a href={LINKEDIN_PROFILE} target="_blank" rel="noreferrer" aria-label="LinkedIn" className="social-pill">
+                    <i className="bx bxl-linkedin" />
+                  </a>
+                  <a href={GITHUB_REPO} target="_blank" rel="noreferrer" aria-label="GitHub" className="social-pill">
+                    <i className="bx bxl-github" />
+                  </a>
+                  <a href={WHATSAPP_LINK} target="_blank" rel="noreferrer" aria-label="WhatsApp" className="social-pill">
+                    <i className="bx bxl-whatsapp" />
+                  </a>
+                </div>
+              </div>
+            </motion.div>
           </div>
         </div>
       </section>
@@ -200,7 +282,7 @@ const Hero: React.FC = () => {
             </motion.h1>
           </motion.div>
 
-          {/* Editorial Bottom Bar (Role + Actions + Socials + Scroll Cue) */}
+          {/* Editorial Bottom Bar (Role + Actions + Socials) */}
           <motion.div
             className="hero-bottom-bar"
             style={{ opacity: bottomBarOpacity, y: bottomBarY }}

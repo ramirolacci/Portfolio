@@ -258,10 +258,18 @@ export const AmbientBackground: React.FC = () => {
 
     let targetScroll = 0;
     let currentScroll = 0;
+    let targetScrollY = 0;
+    let currentScrollY = 0;
+    let heroScrollSpan = 0;
     let targetMouseX = 0;
     let targetMouseY = 0;
     let currentMouseX = 0;
     let currentMouseY = 0;
+
+    const measureHero = () => {
+      const homeEl = document.getElementById('home');
+      heroScrollSpan = homeEl ? Math.max(0, homeEl.offsetHeight - window.innerHeight) : 0;
+    };
 
     const resize = () => {
       width = window.innerWidth;
@@ -270,9 +278,11 @@ export const AmbientBackground: React.FC = () => {
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      measureHero();
     };
 
     const onScroll = () => {
+      targetScrollY = window.scrollY;
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       targetScroll = clamp01(window.scrollY / maxScroll);
     };
@@ -314,21 +324,24 @@ export const AmbientBackground: React.FC = () => {
       const t = prefersReduced ? 0 : (now - startTime) * 0.001;
 
       currentScroll += (targetScroll - currentScroll) * 0.085;
+      currentScrollY += (targetScrollY - currentScrollY) * 0.085;
       currentMouseX += (targetMouseX - currentMouseX) * 0.05;
       currentMouseY += (targetMouseY - currentMouseY) * 0.05;
 
       const s = currentScroll;
       const minDim = Math.min(width, height);
 
-      // Assembly choreography right as the user starts scrolling:
-      // s = 0       -> floating constellation with subtle tech initials (no lines)
-      // s = 0..0.09 -> tech initials shrink and morph into glowing vertex dots
-      // s = 0..0.13 -> all 162 dots converge into exact triangle corners
-      // s = 0.04..0.15 -> triangle edges smoothly materialize
-      const assemble = prefersReduced ? 1 : smoothstep(0.005, 0.13, s);
+      // Assembly choreography begins right as the Hero portrait dissolves into view:
+      // - During Hero portrait zoom: logos & dots remain floating ready behind it
+      // - As portrait fades out into Skills: logos visibly shrink into dots, converge & form the 3D sphere
+      const assemblyStart = heroScrollSpan > 100 ? heroScrollSpan * 0.88 : 24;
+      const assemblyRange = Math.max(height * 0.85, 520);
+      const assemblyT = clamp01((currentScrollY - assemblyStart) / assemblyRange);
+
+      const assemble = prefersReduced ? 1 : smoothstep(0.05, 0.92, assemblyT);
       const scatterFactor = 1 - assemble;
-      const edgeReveal = prefersReduced ? 1 : smoothstep(0.045, 0.155, s);
-      const labelPresence = prefersReduced ? 0 : 1 - smoothstep(0.005, 0.09, s);
+      const edgeReveal = prefersReduced ? 1 : smoothstep(0.32, 1.0, assemblyT);
+      const labelPresence = prefersReduced ? 0 : 1 - smoothstep(0.0, 0.58, assemblyT);
 
       // Thunder Grey dark editorial base
       const bgGrad = ctx.createRadialGradient(

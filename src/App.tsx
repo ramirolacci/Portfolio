@@ -10,6 +10,7 @@ import Contact from './components/Contact';
 import { SmoothScroll, useSmoothScroll } from './motion/SmoothScroll';
 import { AmbientBackground } from './motion/AmbientBackground';
 import { ScrollProgress } from './motion/ScrollProgress';
+import { SectionTransition } from './motion/SectionTransition';
 import { Reveal } from './motion/Reveal';
 import { LINKEDIN_PROFILE, GITHUB_REPO, WHATSAPP_LINK } from './constants';
 import './index.css';
@@ -92,10 +93,16 @@ const App: React.FC = () => {
           <Navbar />
           <main>
             <Hero />
-            <Skills />
-            <Services />
+            <SectionTransition>
+              <Skills />
+            </SectionTransition>
+            <SectionTransition>
+              <Services />
+            </SectionTransition>
             <Projects />
-            <Contact />
+            <SectionTransition>
+              <Contact />
+            </SectionTransition>
           </main>
           <Footer />
         </div>

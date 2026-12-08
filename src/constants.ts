@@ -2,7 +2,7 @@ import type { Project, SkillCategory } from './types';
 
 export const GITHUB_REPO = "https://github.com/ramirolacci";
 export const LINKEDIN_PROFILE = "https://www.linkedin.com/in/ramiro-lacci-20386026a/";
-export const WHATSAPP_LINK = "https://wa.link/a1bh6y";
+export const WHATSAPP_LINK = "https://wa.me/5493876117799?text=Hola%20Ramiro%2C%20vi%20tu%20portfolio%20y%20me%20gustar%C3%ADa%20charlar%20sobre%20un%20proyecto%20o%20propuesta.";
 export const EMAIL = "ramiroalejandolacci19@gmail.com";
 export const WEB3FORMS_ACCESS_KEY = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY || "35cca5ba-e7f0-44a5-a005-a25663fa6ea3";
 

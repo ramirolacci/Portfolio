@@ -2,25 +2,16 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'motion/react';
 import { SKILLS } from '../constants';
-import { EDITORIAL_EASE, SNAPPY_SPRING, VIEWPORT_ONCE, staggerContainerVariants, staggerItemVariants } from '../motion/presets';
+import { VIEWPORT_ONCE, staggerContainerVariants, staggerItemVariants } from '../motion/presets';
 import { Reveal } from '../motion/Reveal';
 
-const BENTO_SPANS = [
-  'bento-card--span-7', // Languages (7 items)
-  'bento-card--span-5', // Frameworks (6 items)
-  'bento-card--span-4', // Databases (3 items)
-  'bento-card--span-4', // IDE (4 items)
-  'bento-card--span-4', // Hostings (3 items)
-  'bento-card--span-12', // Other Tools (5 items)
+const ROW_1_ITEMS = [...SKILLS[0].items, ...SKILLS[1].items];
+const ROW_2_ITEMS = [
+  ...SKILLS[2].items,
+  ...SKILLS[3].items,
+  ...SKILLS[4].items,
+  ...SKILLS[5].items,
 ];
-
-const handleCardMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-  const rect = e.currentTarget.getBoundingClientRect();
-  const x = e.clientX - rect.left;
-  const y = e.clientY - rect.top;
-  e.currentTarget.style.setProperty('--mouse-x', `${x}px`);
-  e.currentTarget.style.setProperty('--mouse-y', `${y}px`);
-};
 
 const Skills: React.FC = () => {
   const { t } = useTranslation();
@@ -28,54 +19,77 @@ const Skills: React.FC = () => {
   return (
     <section className="editorial-section skills-section" id="skills">
       <div className="section-container">
-        <Reveal className="section-header">
-          <span className="section-index">02 / STACK</span>
-          <h2 className="section-title">{t('skills_heading')}</h2>
+        <Reveal className="skills-editorial-header">
+          <div>
+            <span className="section-index">02 / STACK &amp; TOOLS</span>
+            <h2 className="section-title">{t('skills_heading')}</h2>
+          </div>
+          <p className="skills-editorial-lead">
+            LANGUAGES · FRAMEWORKS · DATABASES · INFRASTRUCTURE
+          </p>
         </Reveal>
+      </div>
 
+      {/* Continuous Dual Opposing Architectural Marquee (never pauses on hover) */}
+      <div className="skills-marquee-wrap" aria-label="Technology stack marquee">
+        <div className="marquee-row">
+          <div className="marquee-track marquee-track--left">
+            {[...ROW_1_ITEMS, ...ROW_1_ITEMS].map((skill, idx) => (
+              <div key={`r1-${skill.name}-${idx}`} className="marquee-card">
+                <i className={`bx ${skill.icon} marquee-card-icon`} aria-hidden="true" />
+                <span className="marquee-card-name">{skill.name}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="marquee-row">
+          <div className="marquee-track marquee-track--right">
+            {[...ROW_2_ITEMS, ...ROW_2_ITEMS].map((skill, idx) => (
+              <div key={`r2-${skill.name}-${idx}`} className="marquee-card">
+                <i className={`bx ${skill.icon} marquee-card-icon`} aria-hidden="true" />
+                <span className="marquee-card-name">{skill.name}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Minimal Architectural Icon Matrix by Category */}
+      <div className="section-container">
         <motion.div
-          className="bento-grid"
+          className="skills-matrix"
           variants={staggerContainerVariants}
           initial="hidden"
           whileInView="visible"
           viewport={VIEWPORT_ONCE}
         >
           {SKILLS.map((category, idx) => (
-            <motion.article
+            <motion.div
               key={category.category}
-              className={`bento-card ${BENTO_SPANS[idx] ?? 'bento-card--span-6'}`}
+              className="skills-matrix-cell"
               variants={staggerItemVariants}
-              onMouseMove={handleCardMouseMove}
-              whileHover={{ y: -4 }}
-              transition={{ duration: 0.35, ease: EDITORIAL_EASE }}
             >
-              <div className="bento-card-spotlight" aria-hidden="true" />
-
-              <div className="bento-card-header">
-                <div className="bento-card-icon">
-                  <i className={`bx ${category.icon}`} />
-                </div>
-                <div className="bento-card-meta">
-                  <span className="bento-card-index">{String(idx + 1).padStart(2, '0')}</span>
-                  <h3 className="bento-card-title">{t(category.translationKey || category.category)}</h3>
-                </div>
+              <div className="skills-matrix-head">
+                <span className="skills-matrix-num">{String(idx + 1).padStart(2, '0')}</span>
+                <h3 className="skills-matrix-title">
+                  {t(category.translationKey || category.category)}
+                </h3>
               </div>
-
-              <div className="bento-chips">
-                {category.items.map((skill) => (
-                  <motion.div
-                    key={skill.name}
-                    className={`editorial-chip badge--${skill.badge}`}
-                    whileHover={{ y: -2, scale: 1.04 }}
-                    whileTap={{ scale: 0.97 }}
-                    transition={SNAPPY_SPRING}
+              <div className="skills-matrix-icons">
+                {category.items.map((item) => (
+                  <span
+                    key={item.name}
+                    className="skills-matrix-icon-item"
+                    title={item.name}
+                    aria-label={item.name}
                   >
-                    <i className={`bx ${skill.icon}`} />
-                    <span>{skill.name}</span>
-                  </motion.div>
+                    <i className={`bx ${item.icon}`} />
+                    <span className="skills-matrix-tooltip">{item.name}</span>
+                  </span>
                 ))}
               </div>
-            </motion.article>
+            </motion.div>
           ))}
         </motion.div>
       </div>

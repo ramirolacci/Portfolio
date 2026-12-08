@@ -1,9 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence, useScroll, useSpring, useTransform } from 'motion/react';
-import { ArrowDown, Check, Copy, Download, Mail } from 'lucide-react';
+import { FileText, Mail } from 'lucide-react';
 import { GITHUB_REPO, LINKEDIN_PROFILE, WHATSAPP_LINK, EMAIL } from '../constants';
-import { useSmoothScroll } from '../motion/SmoothScroll';
 import { Magnetic } from '../motion/Magnetic';
 import { EDITORIAL_EASE } from '../motion/presets';
 
@@ -25,10 +24,8 @@ const HERO_SPRING = { stiffness: 110, damping: 28, mass: 0.45 };
 
 const Hero: React.FC = () => {
   const { t, i18n } = useTranslation();
-  const { scrollTo } = useSmoothScroll();
   const heroOuterRef = useRef<HTMLDivElement>(null);
   const [roleIndex, setRoleIndex] = useState(0);
-  const [copied, setCopied] = useState(false);
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth > 991 : true
   );
@@ -88,16 +85,6 @@ const Hero: React.FC = () => {
   const bottomBarOpacity = useTransform(p, [0, 0.25, 0.48], [1, 0.45, 0]);
   const bottomBarY = useTransform(p, [0, 0.48], [0, 32]);
 
-  const handleCopyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(EMAIL);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2200);
-    } catch {
-      window.location.href = `mailto:${EMAIL}`;
-    }
-  };
-
   // Mobile: clean, immediate editorial layout without 250vh scroll-pinning
   if (!isDesktop) {
     return (
@@ -148,11 +135,12 @@ const Hero: React.FC = () => {
               <span>{t('hire_btn')}</span>
             </a>
             <a
-              href="/cv_pdf/cv ramiro lacci.pdf"
-              download="Cv Ramiro Lacci"
+              href="/cv_pdf/CV-Ramiro-Lacci.pdf"
+              target="_blank"
+              rel="noreferrer"
               className="btn-editorial btn-editorial--secondary"
             >
-              <Download size={16} />
+              <FileText size={16} />
               <span>{t('download_cv_btn')}</span>
             </a>
           </div>
@@ -251,23 +239,14 @@ const Hero: React.FC = () => {
               </Magnetic>
               <Magnetic>
                 <a
-                  href="/cv_pdf/cv ramiro lacci.pdf"
-                  download="Cv Ramiro Lacci"
+                  href="/cv_pdf/CV-Ramiro-Lacci.pdf"
+                  target="_blank"
+                  rel="noreferrer"
                   className="btn-editorial btn-editorial--secondary btn-editorial--sm"
                 >
-                  <Download size={14} />
+                  <FileText size={14} />
                   <span>{t('download_cv_btn')}</span>
                 </a>
-              </Magnetic>
-              <Magnetic strength={0.2}>
-                <button
-                  type="button"
-                  onClick={handleCopyEmail}
-                  className="btn-editorial btn-editorial--ghost btn-editorial--sm"
-                >
-                  {copied ? <Check size={14} /> : <Copy size={14} />}
-                  <span>{copied ? t('email_copied') : t('copy_email_btn')}</span>
-                </button>
               </Magnetic>
             </div>
 
@@ -289,16 +268,6 @@ const Hero: React.FC = () => {
                   </a>
                 </Magnetic>
               </div>
-
-              <button
-                type="button"
-                className="hero-scroll-btn"
-                onClick={() => scrollTo('#skills', { offset: -84 })}
-                aria-label="Scroll down"
-              >
-                <span>SCROLL</span>
-                <ArrowDown size={14} />
-              </button>
             </div>
           </motion.div>
         </div>

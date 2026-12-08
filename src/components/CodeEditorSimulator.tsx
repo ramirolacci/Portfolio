@@ -5,6 +5,23 @@ interface CodeEditorSimulatorProps {
   activeIndex: number;
 }
 
+const wrapCommentLines = (text: string, maxChars = 48): string => {
+  const words = text.split(' ');
+  const lines: string[] = [];
+  let current = '';
+
+  for (const word of words) {
+    if ((current + ' ' + word).trim().length > maxChars) {
+      if (current) lines.push(` * ${current}`);
+      current = word;
+    } else {
+      current = current ? `${current} ${word}` : word;
+    }
+  }
+  if (current) lines.push(` * ${current}`);
+  return lines.join('\n');
+};
+
 const highlightSyntax = (code: string): string => {
   let html = code
     .replace(/&/g, '&amp;')
@@ -28,8 +45,14 @@ const highlightSyntax = (code: string): string => {
     return `___STRING_${strings.length - 1}___`;
   });
 
-  html = html.replace(/\b(const|let|var|function|return|import|export)\b/g, '<span class="code-keyword">$1</span>');
-  html = html.replace(/(<span class="code-keyword">const<\/span>\s+)([a-zA-Z0-9_$]+)/g, '$1<span class="code-function">$2</span>');
+  html = html.replace(
+    /\b(const|let|var|function|return|import|export)\b/g,
+    '<span class="code-keyword">$1</span>'
+  );
+  html = html.replace(
+    /(<span class="code-keyword">const<\/span>\s+)([a-zA-Z0-9_$]+)/g,
+    '$1<span class="code-function">$2</span>'
+  );
   html = html.replace(/\b(title|details)(:)/g, '<span class="code-property">$1</span>$2');
   html = html.replace(/([{}()[\];,])/g, '<span class="code-bracket">$1</span>');
 
@@ -70,6 +93,8 @@ const SERVICE_SPECS = [
   },
 ] as const;
 
+const FIXED_LINE_NUMBERS = Array.from({ length: 16 }, (_, i) => i + 1);
+
 const CodeEditorSimulator: React.FC<CodeEditorSimulatorProps> = ({ activeIndex }) => {
   const { t } = useTranslation();
   const [currentText, setCurrentText] = useState('');
@@ -78,7 +103,7 @@ const CodeEditorSimulator: React.FC<CodeEditorSimulatorProps> = ({ activeIndex }
 
   const targetCode = useMemo(() => {
     const title = t(spec.titleKey);
-    const desc = t(spec.descKey);
+    const wrappedDesc = wrapCommentLines(t(spec.descKey), 48);
     const detailLines = spec.details
       .map((d, i) => `    "${t(d)}"${i < spec.details.length - 1 ? ',' : ''}`)
       .join('\n');
@@ -86,8 +111,7 @@ const CodeEditorSimulator: React.FC<CodeEditorSimulatorProps> = ({ activeIndex }
     return (
       `/**\n` +
       ` * ${title}\n` +
-      ` *\n` +
-      ` * ${desc}\n` +
+      `${wrappedDesc}\n` +
       ` */\n` +
       `export const ${spec.fnName} = {\n` +
       `  title: "${title}",\n` +
@@ -120,7 +144,6 @@ const CodeEditorSimulator: React.FC<CodeEditorSimulatorProps> = ({ activeIndex }
   }, [targetCode]);
 
   const highlightedHtml = highlightSyntax(currentText);
-  const lineCount = Math.max(12, targetCode.split('\n').length + 2);
 
   return (
     <div className="code-editor-wrapper">
@@ -135,8 +158,8 @@ const CodeEditorSimulator: React.FC<CodeEditorSimulatorProps> = ({ activeIndex }
         </div>
         <div className="editor-body">
           <div className="line-numbers" aria-hidden="true">
-            {Array.from({ length: lineCount }, (_, i) => (
-              <span key={i}>{i + 1}</span>
+            {FIXED_LINE_NUMBERS.map((num) => (
+              <span key={num}>{num}</span>
             ))}
           </div>
           <pre className="typed-output">

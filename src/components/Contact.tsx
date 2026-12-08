@@ -1,13 +1,10 @@
 import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'motion/react';
-import { Send } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import emailjs from '@emailjs/browser';
 import {
   EMAIL,
-  GITHUB_REPO,
-  LINKEDIN_PROFILE,
-  WHATSAPP_LINK,
   WEB3FORMS_ACCESS_KEY,
   EMAILJS_SERVICE_ID,
   EMAILJS_TEMPLATE_NOTIF,
@@ -16,15 +13,24 @@ import {
 } from '../constants';
 import { EDITORIAL_EASE, SNAPPY_SPRING } from '../motion/presets';
 import { Reveal } from '../motion/Reveal';
+import { Magnetic } from '../motion/Magnetic';
 
 const Contact: React.FC = () => {
   const { t } = useTranslation();
   const formRef = useRef<HTMLFormElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [status, setStatus] = useState<{
     type: 'success' | 'error' | 'warning';
     message: string;
   } | null>(null);
+
+  const adjustTextareaHeight = () => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${el.scrollHeight}px`;
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -98,6 +104,9 @@ const Contact: React.FC = () => {
         message: '¡Mensaje enviado con éxito! Te responderé a la brevedad 🚀',
       });
       form.reset();
+      if (textareaRef.current) {
+        textareaRef.current.style.height = 'auto';
+      }
       window.setTimeout(() => setStatus(null), 6000);
     } catch (err: unknown) {
       const message =
@@ -130,24 +139,16 @@ const Contact: React.FC = () => {
               <a href={`mailto:${EMAIL}`} className="contact-email-link">
                 {EMAIL}
               </a>
-              <div className="hero-socials">
-                <a href={LINKEDIN_PROFILE} target="_blank" rel="noreferrer" aria-label="LinkedIn" className="social-pill">
-                  <i className="bx bxl-linkedin" />
-                </a>
-                <a href={GITHUB_REPO} target="_blank" rel="noreferrer" aria-label="GitHub" className="social-pill">
-                  <i className="bx bxl-github" />
-                </a>
-                <a href={WHATSAPP_LINK} target="_blank" rel="noreferrer" aria-label="WhatsApp" className="social-pill">
-                  <i className="bx bxl-whatsapp" />
-                </a>
-              </div>
             </div>
           </Reveal>
 
-          <Reveal className="contact-form-card" delay={0.12}>
+          <Reveal className="contact-form-wrap" delay={0.1}>
             <form ref={formRef} onSubmit={handleSubmit} className="editorial-form">
               <div className="form-row-2">
                 <div className="form-field">
+                  <label htmlFor="full_name" className="form-label">
+                    01 / {t('full_name_input')}
+                  </label>
                   <input
                     type="text"
                     name="name"
@@ -158,6 +159,9 @@ const Contact: React.FC = () => {
                   />
                 </div>
                 <div className="form-field">
+                  <label htmlFor="email" className="form-label">
+                    02 / {t('email_input')}
+                  </label>
                   <input
                     type="email"
                     name="email"
@@ -171,6 +175,9 @@ const Contact: React.FC = () => {
 
               <div className="form-row-2">
                 <div className="form-field">
+                  <label htmlFor="phone_number" className="form-label">
+                    03 / {t('phone_number_input')}
+                  </label>
                   <input
                     type="tel"
                     name="phone"
@@ -180,6 +187,9 @@ const Contact: React.FC = () => {
                   />
                 </div>
                 <div className="form-field">
+                  <label htmlFor="subject" className="form-label">
+                    04 / {t('subject_input')}
+                  </label>
                   <input
                     type="text"
                     name="subject"
@@ -191,27 +201,34 @@ const Contact: React.FC = () => {
               </div>
 
               <div className="form-field">
+                <label htmlFor="message" className="form-label">
+                  05 / {t('your_message_input')}
+                </label>
                 <textarea
+                  ref={textareaRef}
                   name="message"
                   id="message"
-                  rows={5}
+                  rows={1}
                   placeholder={t('your_message_input')}
+                  onInput={adjustTextareaHeight}
                   required
                 />
               </div>
 
               <div className="form-submit-row">
-                <motion.button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="btn-editorial btn-editorial--primary contact-submit-btn"
-                  whileHover={{ y: -2 }}
-                  whileTap={{ scale: 0.98 }}
-                  transition={SNAPPY_SPRING}
-                >
-                  <span>{isSubmitting ? t('sending_message_btn') : t('send_message_btn')}</span>
-                  <Send size={15} />
-                </motion.button>
+                <Magnetic strength={0.22}>
+                  <motion.button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="btn-editorial btn-editorial--primary contact-submit-btn"
+                    whileHover={{ y: -2 }}
+                    whileTap={{ scale: 0.98 }}
+                    transition={SNAPPY_SPRING}
+                  >
+                    <span>{isSubmitting ? t('sending_message_btn') : t('send_message_btn')}</span>
+                    <ArrowUpRight size={15} />
+                  </motion.button>
+                </Magnetic>
               </div>
 
               <AnimatePresence>

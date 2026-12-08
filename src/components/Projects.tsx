@@ -355,7 +355,6 @@ const Projects: React.FC = () => {
 
             {isDesktop && (
               <div className="projects-progress-row" aria-hidden="true">
-                <span className="projects-progress-hint">SCROLL HORIZONTAL →</span>
                 <div className="projects-progress-rail">
                   <motion.div
                     className="projects-progress-fill"

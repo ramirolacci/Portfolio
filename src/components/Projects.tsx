@@ -1,6 +1,14 @@
 import React, { useState, useEffect, useRef, useLayoutEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { motion, AnimatePresence, useScroll, useSpring, useTransform } from 'motion/react';
+import {
+  motion,
+  AnimatePresence,
+  useScroll,
+  useSpring,
+  useTransform,
+  useVelocity,
+  type MotionValue,
+} from 'motion/react';
 import { ArrowUpRight, ExternalLink, Github, Sparkles, X } from 'lucide-react';
 import { PROJECTS } from '../constants';
 import type { Project } from '../types';
@@ -18,8 +26,147 @@ const FILTER_CATEGORIES: { id: FilterType; labelKey: string }[] = [
   { id: 'interactive', labelKey: 'filter_interactive' },
 ];
 
-const Projects: React.FC = () => {
+interface KineticCardProps {
+  project: Project;
+  index: number;
+  total: number;
+  isDesktop: boolean;
+  progress: MotionValue<number>;
+  skewX: MotionValue<number>;
+  onSelect: (project: Project) => void;
+}
+
+const ProjectKineticCard: React.FC<KineticCardProps> = ({
+  project,
+  index,
+  total,
+  isDesktop,
+  progress,
+  skewX,
+  onSelect,
+}) => {
   const { t } = useTranslation();
+
+  // Mateo Marconi-inspired subtle kinetic arc & tilt as each card travels across the stage
+  const centerPoint = total > 1 ? index / (total - 1) : 0.5;
+  const tiltDir = index % 2 === 0 ? 1 : -1;
+
+  const cardY = useTransform(progress, (v) => {
+    const dist = v - centerPoint;
+    return Math.sin(dist * Math.PI * 1.4) * 26 * tiltDir;
+  });
+
+  const cardRotate = useTransform(progress, (v) => {
+    const dist = Math.max(-1, Math.min(1, (v - centerPoint) * 1.6));
+    return dist * 3.4 * tiltDir;
+  });
+
+  // Internal image horizontal parallax inside each card frame
+  const imgX = useTransform(progress, [0, 1], ['-6%', '6%']);
+
+  return (
+    <motion.article
+      className="project-card"
+      style={isDesktop ? { y: cardY, rotate: cardRotate, skewX } : undefined}
+      initial={isDesktop ? { opacity: 0, y: 24 } : { opacity: 0, y: 28 }}
+      animate={isDesktop ? { opacity: 1, y: 0 } : undefined}
+      whileInView={!isDesktop ? { opacity: 1, y: 0 } : undefined}
+      viewport={VIEWPORT_ONCE}
+      transition={{ duration: 0.55, delay: Math.min(index * 0.05, 0.25), ease: EDITORIAL_EASE }}
+    >
+      <div
+        className="project-card-media"
+        onClick={() => onSelect(project)}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onSelect(project);
+          }
+        }}
+        aria-label={`${t('view_case_study')}: ${project.title}`}
+      >
+        <motion.img
+          src={project.image}
+          alt={project.title}
+          loading="lazy"
+          className="project-card-img"
+          style={isDesktop ? { x: imgX, scale: 1.14 } : undefined}
+        />
+        <div className="project-card-media-overlay">
+          <span className="project-card-view-pill">
+            {t('view_case_study')} <ArrowUpRight size={15} />
+          </span>
+        </div>
+        <span className="project-card-index">
+          {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
+        </span>
+        {project.featured && (
+          <span className="project-featured-badge">
+            <Sparkles size={11} /> {t('filter_featured')}
+          </span>
+        )}
+      </div>
+
+      <div className="project-card-body">
+        <div className="project-card-title-row">
+          <h3 className="project-card-title" onClick={() => onSelect(project)}>
+            {project.title}
+          </h3>
+          <button
+            type="button"
+            className="project-card-detail-btn"
+            onClick={() => onSelect(project)}
+            aria-label={`${t('view_case_study')} ${project.title}`}
+          >
+            <ArrowUpRight size={17} />
+          </button>
+        </div>
+
+        <p className="project-card-desc">{t(project.translationKey)}</p>
+
+        <div className="project-card-techs">
+          {project.technologies?.map((tech, i) => (
+            <TechIcon key={i} tech={tech} />
+          ))}
+        </div>
+
+        <div className="project-card-actions">
+          <a
+            href={project.demo}
+            target="_blank"
+            rel="noreferrer"
+            className="btn-editorial btn-editorial--primary btn-editorial--sm"
+          >
+            <span>Demo</span>
+            <ExternalLink size={13} />
+          </a>
+          <a
+            href={project.repo}
+            target="_blank"
+            rel="noreferrer"
+            className="btn-editorial btn-editorial--secondary btn-editorial--sm"
+          >
+            <span>Repo</span>
+            <Github size={13} />
+          </a>
+        </div>
+      </div>
+    </motion.article>
+  );
+};
+
+const BACKDROP_TITLES: Record<FilterType, { es: string; en: string }> = {
+  featured: { es: 'PROYECTOS DESTACADOS', en: 'FEATURED PROJECTS' },
+  all: { es: 'TODOS LOS PROYECTOS', en: 'ALL PROJECTS' },
+  frontend: { es: 'PROYECTOS FRONTEND', en: 'FRONTEND PROJECTS' },
+  fullstack: { es: 'PROYECTOS FULLSTACK', en: 'FULLSTACK PROJECTS' },
+  interactive: { es: 'PROYECTOS INTERACTIVOS', en: 'INTERACTIVE PROJECTS' },
+};
+
+const Projects: React.FC = () => {
+  const { t, i18n } = useTranslation();
   const { scrollTo, stop, start } = useSmoothScroll();
 
   const [activeFilter, setActiveFilter] = useState<FilterType>('featured');
@@ -44,7 +191,6 @@ const Projects: React.FC = () => {
     [activeFilter]
   );
 
-  // Responsive breakpoint listener
   useEffect(() => {
     const handleResize = () => {
       setIsDesktop(window.innerWidth > 991);
@@ -53,7 +199,6 @@ const Projects: React.FC = () => {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  // Measure horizontal track width dynamically for pixel-accurate sticky scroll
   useLayoutEffect(() => {
     if (!isDesktop) {
       setMaxTranslate(0);
@@ -68,7 +213,12 @@ const Projects: React.FC = () => {
 
       const overflow = Math.max(0, track.scrollWidth - viewport.clientWidth);
       setMaxTranslate(overflow);
-      setOuterHeight(overflow > 0 ? window.innerHeight + overflow * 0.85 : undefined);
+      // Generous, cinematic scroll runway (minimum ~2.6 viewports when featured so the giant title glides smoothly)
+      const computedHeight =
+        overflow > 0
+          ? Math.max(window.innerHeight * 2.5, window.innerHeight + overflow * 1.05)
+          : window.innerHeight * 1.6;
+      setOuterHeight(computedHeight);
     };
 
     measure();
@@ -94,6 +244,14 @@ const Projects: React.FC = () => {
   const smoothProgress = useSpring(scrollYProgress, SMOOTH_SCROLL_SPRING);
   const trackX = useTransform(smoothProgress, [0, 1], [0, -maxTranslate]);
 
+  // Giant Mateo Marconi backdrop headline scrubbing horizontally behind the floating deck
+  const backdropX = useTransform(smoothProgress, [0, 1], ['6vw', '-52vw']);
+
+  // Subtle scroll-velocity momentum skew
+  const scrollVel = useVelocity(smoothProgress);
+  const rawSkew = useTransform(scrollVel, [-1.5, 0, 1.5], [3.5, 0, -3.5]);
+  const smoothSkew = useSpring(rawSkew, { stiffness: 180, damping: 28 });
+
   const handleFilterChange = (newFilter: FilterType) => {
     if (newFilter === activeFilter) return;
     setActiveFilter(newFilter);
@@ -105,7 +263,6 @@ const Projects: React.FC = () => {
     }
   };
 
-  // Pause Lenis and bind ESC while Case Study modal is open
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setSelectedProject(null);
@@ -128,20 +285,46 @@ const Projects: React.FC = () => {
     <section className="projects-section" id="projects">
       <div
         ref={outerRef}
-        className={`projects-scroll-outer ${isDesktop && maxTranslate > 0 ? 'projects-scroll-outer--sticky' : ''}`}
+        className={`projects-scroll-outer ${isDesktop ? 'projects-scroll-outer--sticky' : ''}`}
         style={isDesktop && outerHeight ? { height: `${outerHeight}px` } : undefined}
       >
         <div className={isDesktop ? 'projects-sticky-stage' : 'projects-mobile-stage'}>
+          {/* Colossal Mateo Marconi Horizontal Backdrop Typography (Desktop) */}
+          {isDesktop && (
+            <motion.div
+              className="projects-giant-backdrop"
+              style={{ x: backdropX }}
+              aria-hidden="true"
+            >
+              <AnimatePresence mode="wait">
+                <motion.span
+                  key={`${activeFilter}-${i18n.language}`}
+                  initial={{ opacity: 0, y: 24 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -24 }}
+                  transition={{ duration: 0.35, ease: EDITORIAL_EASE }}
+                  style={{ display: 'inline-block' }}
+                >
+                  <span>
+                    {i18n.language.startsWith('es')
+                      ? BACKDROP_TITLES[activeFilter].es
+                      : BACKDROP_TITLES[activeFilter].en}
+                  </span>
+                  <span className="projects-giant-outline"> · SELECTED WORK</span>
+                </motion.span>
+              </AnimatePresence>
+            </motion.div>
+          )}
+
           <div className="section-container projects-header-wrap">
             <div className="projects-header-top">
               <div>
                 <span className="section-index">
                   04 / SELECTED WORK · {String(filteredProjects.length).padStart(2, '0')}
                 </span>
-                <h2 className="section-title">{t('proyect_heading')}</h2>
+                <h2 className="section-title projects-title-compact">{t('proyect_heading')}</h2>
               </div>
 
-              {/* Editorial Filter Pills */}
               <div className="project-filters" role="tablist" aria-label="Project categories">
                 {FILTER_CATEGORIES.map((category) => {
                   const isActive = activeFilter === category.id;
@@ -161,17 +344,18 @@ const Projects: React.FC = () => {
                           transition={SNAPPY_SPRING}
                         />
                       )}
-                      <span className="filter-pill-label">{t(category.labelKey)}</span>
+                      <span className="filter-pill-label">
+                        {t(category.labelKey)}
+                      </span>
                     </button>
                   );
                 })}
               </div>
             </div>
 
-            {/* Horizontal Progress Track (Desktop) */}
-            {isDesktop && maxTranslate > 0 && (
+            {isDesktop && (
               <div className="projects-progress-row" aria-hidden="true">
-                <span className="projects-progress-hint">SCROLL TO EXPLORE →</span>
+                <span className="projects-progress-hint">SCROLL HORIZONTAL →</span>
                 <div className="projects-progress-rail">
                   <motion.div
                     className="projects-progress-fill"
@@ -182,7 +366,6 @@ const Projects: React.FC = () => {
             )}
           </div>
 
-          {/* Horizontal Track (Desktop) / Vertical Stack (Mobile) */}
           <div ref={viewportRef} className="projects-track-viewport">
             <motion.div
               ref={trackRef}
@@ -190,92 +373,16 @@ const Projects: React.FC = () => {
               style={isDesktop ? { x: trackX } : undefined}
             >
               {filteredProjects.map((project, index) => (
-                <motion.article
+                <ProjectKineticCard
                   key={project.id}
-                  className="project-card"
-                  initial={isDesktop ? { opacity: 0, y: 20 } : { opacity: 0, y: 28 }}
-                  animate={isDesktop ? { opacity: 1, y: 0 } : undefined}
-                  whileInView={!isDesktop ? { opacity: 1, y: 0 } : undefined}
-                  viewport={VIEWPORT_ONCE}
-                  transition={{ duration: 0.55, delay: Math.min(index * 0.05, 0.25), ease: EDITORIAL_EASE }}
-                >
-                  <div
-                    className="project-card-media"
-                    onClick={() => setSelectedProject(project)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        setSelectedProject(project);
-                      }
-                    }}
-                    aria-label={`${t('view_case_study')}: ${project.title}`}
-                  >
-                    <img src={project.image} alt={project.title} loading="lazy" />
-                    <div className="project-card-media-overlay">
-                      <span className="project-card-view-pill">
-                        {t('view_case_study')} <ArrowUpRight size={15} />
-                      </span>
-                    </div>
-                    <span className="project-card-index">
-                      {String(index + 1).padStart(2, '0')}
-                    </span>
-                    {project.featured && (
-                      <span className="project-featured-badge">
-                        <Sparkles size={12} /> {t('filter_featured')}
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="project-card-body">
-                    <div className="project-card-title-row">
-                      <h3
-                        className="project-card-title"
-                        onClick={() => setSelectedProject(project)}
-                      >
-                        {project.title}
-                      </h3>
-                      <button
-                        type="button"
-                        className="project-card-detail-btn"
-                        onClick={() => setSelectedProject(project)}
-                        aria-label={`${t('view_case_study')} ${project.title}`}
-                      >
-                        <ArrowUpRight size={18} />
-                      </button>
-                    </div>
-
-                    <p className="project-card-desc">{t(project.translationKey)}</p>
-
-                    <div className="project-card-techs">
-                      {project.technologies?.map((tech, i) => (
-                        <TechIcon key={i} tech={tech} />
-                      ))}
-                    </div>
-
-                    <div className="project-card-actions">
-                      <a
-                        href={project.demo}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="btn-editorial btn-editorial--primary btn-editorial--sm"
-                      >
-                        <span>Demo</span>
-                        <ExternalLink size={14} />
-                      </a>
-                      <a
-                        href={project.repo}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="btn-editorial btn-editorial--secondary btn-editorial--sm"
-                      >
-                        <span>Repo</span>
-                        <Github size={14} />
-                      </a>
-                    </div>
-                  </div>
-                </motion.article>
+                  project={project}
+                  index={index}
+                  total={filteredProjects.length}
+                  isDesktop={isDesktop}
+                  progress={smoothProgress}
+                  skewX={smoothSkew}
+                  onSelect={setSelectedProject}
+                />
               ))}
             </motion.div>
           </div>

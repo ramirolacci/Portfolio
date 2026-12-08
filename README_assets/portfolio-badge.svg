@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="122" height="28" role="img" aria-label="PORTFOLIO">
+  <title>PORTFOLIO</title>
+  <rect width="122" height="28" fill="#00E1F0" />
+  <!-- Ramiro Lacci concentric hexagon logo (vectorized from logo_dev.png) -->
+  <g transform="translate(10, 5) scale(0.75)" fill="none" stroke="#111317" stroke-linejoin="round" stroke-linecap="round">
+    <polygon points="12,1.5 21.1,6.75 21.1,17.25 12,22.5 2.9,17.25 2.9,6.75" stroke-width="2.1" />
+    <polygon points="12,6.2 17,9.1 17,14.9 12,17.8 7,14.9 7,9.1" stroke-width="1.9" />
+    <polygon points="12,10.1 13.7,11.05 13.7,12.95 12,13.9 10.3,12.95 10.3,11.05" fill="#111317" stroke-width="0.6" />
+  </g>
+  <text
+    x="74"
+    y="17.5"
+    fill="#111317"
+    font-family="Verdana, Geneva, DejaVu Sans, sans-serif"
+    font-size="10"
+    font-weight="700"
+    letter-spacing="1.15"
+    text-anchor="middle"
+    text-rendering="geometricPrecision"
+  >PORTFOLIO</text>
+</svg>

@@ -7,7 +7,7 @@
 
   <p>
     <a href="https://ramirolacci-portfolio.netlify.app/" target="_blank" rel="noreferrer">
-      <img src="https://img.shields.io/badge/LIVE_DEMO-00E1F0?style=for-the-badge&logo=netlify&logoColor=111317" alt="Live Demo" />
+      <img src="README_assets/portfolio-badge.svg" alt="Portfolio" />
     </a>
     <img src="https://img.shields.io/badge/React_19-232529?style=for-the-badge&logo=react&logoColor=00E1F0" alt="React 19" />
     <img src="https://img.shields.io/badge/TypeScript-232529?style=for-the-badge&logo=typescript&logoColor=C5C9CE" alt="TypeScript" />
@@ -134,7 +134,7 @@ pnpm run build
 
 <div align="center">
 
-[![Portfolio](https://img.shields.io/badge/Portfolio-00E1F0?style=for-the-badge&logo=netlify&logoColor=111317)](https://ramirolacci-portfolio.netlify.app/)
+[![Portfolio](README_assets/portfolio-badge.svg)](https://ramirolacci-portfolio.netlify.app/)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-232529?style=for-the-badge&logo=linkedin&logoColor=00E1F0)](https://www.linkedin.com/in/ramiro-lacci-20386026a/)
 [![GitHub](https://img.shields.io/badge/GitHub-232529?style=for-the-badge&logo=github&logoColor=C5C9CE)](https://github.com/ramirolacci)
 [![WhatsApp](https://img.shields.io/badge/WhatsApp-232529?style=for-the-badge&logo=whatsapp&logoColor=00E1F0)](https://wa.me/5493876117799?text=Hola%20Ramiro%2C%20vi%20tu%20portfolio%20y%20me%20gustar%C3%ADa%20charlar%20sobre%20un%20proyecto%20o%20propuesta.)

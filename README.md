@@ -63,7 +63,7 @@ Personal developer portfolio crafted with a **Dark Minimalist Editorial** aesthe
 | **60% Base** | Thunder Grey | `#232529` / `#1A1C20` | Canvas background, surfaces &amp; depth |
 | **30% Structure** | Moonlight Silver | `#C5C9CE` / `#F4F6F8` | Body copy, hairlines &amp; high-contrast display |
 | **10% Accent** | Electric Aqua | `#00E1F0` | Primary CTAs, active indicators &amp; 3D sphere highlights |
-| **Typography** | Display / Body / Mono | `Big Shoulders Display` · `Outfit` · `JetBrains Mono` | Monumental editorial hierarchy |
+| **Typography** | Display / Body / Mono | `Big Shoulders Display` · `IBM Plex Sans` · `JetBrains Mono` | Monumental editorial hierarchy |
 
 ---
 

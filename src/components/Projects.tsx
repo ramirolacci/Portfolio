@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useLayoutEffect, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import {
   motion,
@@ -281,14 +282,13 @@ const Projects: React.FC = () => {
     };
 
     if (selectedProject) {
+      // Pause Lenis without setting body overflow:hidden (which breaks position:sticky behind the modal)
       stop();
-      document.body.style.overflow = 'hidden';
       window.addEventListener('keydown', handleKeyDown);
     }
 
     return () => {
       start();
-      document.body.style.overflow = '';
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [selectedProject, stop, start]);
@@ -397,100 +397,108 @@ const Projects: React.FC = () => {
         </div>
       </div>
 
-      {/* Animated Case Study Modal */}
-      <AnimatePresence>
-        {selectedProject && (
-          <motion.div
-            className="project-modal-backdrop"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
-            onClick={() => setSelectedProject(null)}
-          >
-            <motion.div
-              className="project-modal"
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="modal-project-title"
-              initial={{ opacity: 0, scale: 0.94, y: 24 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 16 }}
-              transition={{ duration: 0.35, ease: EDITORIAL_EASE }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <button
-                type="button"
-                className="modal-close-btn"
+      {/* Animated Case Study Modal rendered via Portal above Navbar */}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {selectedProject && (
+              <motion.div
+                key="project-modal-backdrop"
+                className="project-modal-backdrop"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.28, ease: EDITORIAL_EASE }}
                 onClick={() => setSelectedProject(null)}
-                aria-label={t('close_modal')}
               >
-                <X size={20} />
-              </button>
-
-              <div className="modal-header">
-                <img src={selectedProject.image} alt={selectedProject.title} />
-              </div>
-
-              <div className="modal-body">
-                <span className="section-index">{t('case_study_title')}</span>
-                <h3 id="modal-project-title">{selectedProject.title}</h3>
-                <p className="modal-desc">{t(selectedProject.translationKey)}</p>
-
-                {selectedProject.roleKey && (
-                  <div className="modal-meta-item">
-                    <strong>{t('project_role_label')}</strong>
-                    <p>{t(selectedProject.roleKey)}</p>
-                  </div>
-                )}
-
-                <div className="modal-meta-item">
-                  <strong>{t('project_tech_label')}</strong>
-                  <div className="modal-tech-list">
-                    {selectedProject.technologies.map((tech, i) => {
-                      const details = getTechDetails(tech);
-                      return (
-                        <span key={i} className="modal-tech-chip">
-                          <TechIcon tech={tech} className="" showTooltip={false} />
-                          <span>{details.name}</span>
-                        </span>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {selectedProject.highlightsKey && (
-                  <div className="modal-meta-item">
-                    <strong>{t('project_highlights_label')}</strong>
-                    <p className="highlights-text">{t(selectedProject.highlightsKey)}</p>
-                  </div>
-                )}
-
-                <div className="modal-actions">
-                  <a
-                    href={selectedProject.demo}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="btn-editorial btn-editorial--primary"
+                <motion.div
+                  key={selectedProject.id}
+                  className="project-modal"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="modal-project-title"
+                  initial={{ opacity: 0, scale: 0.92, y: 26 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.94, y: 18 }}
+                  transition={{ duration: 0.36, ease: EDITORIAL_EASE }}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <button
+                    type="button"
+                    className="modal-close-btn"
+                    onClick={() => setSelectedProject(null)}
+                    aria-label={t('close_modal')}
                   >
-                    <span>Demo</span>
-                    <ExternalLink size={16} />
-                  </a>
-                  <a
-                    href={selectedProject.repo}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="btn-editorial btn-editorial--secondary"
-                  >
-                    <span>GitHub</span>
-                    <Github size={16} />
-                  </a>
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
+                    <X size={20} />
+                  </button>
+
+                  <div className="modal-header">
+                    <img src={selectedProject.image} alt={selectedProject.title} />
+                  </div>
+
+                  <div className="modal-body">
+                    <div className="modal-content-top">
+                      <span className="section-index">{t('case_study_title')}</span>
+                      <h3 id="modal-project-title">{selectedProject.title}</h3>
+                      <p className="modal-desc">{t(selectedProject.translationKey)}</p>
+
+                      {selectedProject.roleKey && (
+                        <div className="modal-meta-item">
+                          <strong>{t('project_role_label')}</strong>
+                          <p>{t(selectedProject.roleKey)}</p>
+                        </div>
+                      )}
+
+                      <div className="modal-meta-item">
+                        <strong>{t('project_tech_label')}</strong>
+                        <div className="modal-tech-list">
+                          {selectedProject.technologies.map((tech, i) => {
+                            const details = getTechDetails(tech);
+                            return (
+                              <span key={i} className="modal-tech-chip">
+                                <TechIcon tech={tech} className="" showTooltip={false} />
+                                <span>{details.name}</span>
+                              </span>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {selectedProject.highlightsKey && (
+                        <div className="modal-meta-item">
+                          <strong>{t('project_highlights_label')}</strong>
+                          <p className="highlights-text">{t(selectedProject.highlightsKey)}</p>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="modal-actions">
+                      <a
+                        href={selectedProject.demo}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="btn-editorial btn-editorial--primary btn-editorial--sm"
+                      >
+                        <span>Demo</span>
+                        <ExternalLink size={14} />
+                      </a>
+                      <a
+                        href={selectedProject.repo}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="btn-editorial btn-editorial--secondary btn-editorial--sm"
+                      >
+                        <span>GitHub</span>
+                        <Github size={14} />
+                      </a>
+                    </div>
+                  </div>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body
         )}
-      </AnimatePresence>
     </section>
   );
 };

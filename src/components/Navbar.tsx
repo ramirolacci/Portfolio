@@ -63,7 +63,7 @@ const Navbar: React.FC = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Pause Lenis & lock body scroll while mobile drawer is open
+  // Pause Lenis while mobile drawer is open (without body overflow:hidden so sticky never jumps)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setIsMenuOpen(false);
@@ -71,13 +71,11 @@ const Navbar: React.FC = () => {
 
     if (isMenuOpen) {
       stop();
-      document.body.style.overflow = 'hidden';
       window.addEventListener('keydown', onKeyDown);
     }
 
     return () => {
       start();
-      document.body.style.overflow = '';
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [isMenuOpen, stop, start]);
@@ -87,12 +85,15 @@ const Navbar: React.FC = () => {
     setIsMenuOpen(false);
     setActiveSection(id);
 
-    if (id === 'home') {
-      scrollTo(0);
-      return;
-    }
-
-    scrollTo(`#${id}`, { offset: -84 });
+    // Resume Lenis immediately before calling scrollTo so mobile drawer links always navigate
+    start();
+    requestAnimationFrame(() => {
+      if (id === 'home') {
+        scrollTo(0);
+        return;
+      }
+      scrollTo(`#${id}`, { offset: -84 });
+    });
   };
 
   return (

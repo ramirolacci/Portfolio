@@ -117,6 +117,19 @@ export const PROJECTS: Project[] = [
         highlightsKey: "project_techops_highlights"
     },
     {
+        id: "screenflow",
+        title: "ScreenFlow",
+        image: "/images/ScreenFlow.png",
+        demo: "https://www.migusto.com.ar/tools/videoeditor/",
+        repo: "https://github.com/ramirolacci/MG.ScreenFlow",
+        translationKey: "project_screenflow_desc",
+        category: "interactive",
+        featured: false,
+        technologies: ["react", "typescript", "tailwindcss", "vite", "video"],
+        roleKey: "project_screenflow_role",
+        highlightsKey: "project_screenflow_highlights"
+    },
+    {
         id: "mg-capacitaciones",
         title: "MG Capacitaciones",
         image: "/images/MG Capacitaciones.png",

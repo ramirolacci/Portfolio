@@ -21,6 +21,15 @@ export const TECH_DETAILS: Record<string, TechDetails> = {
     camera: { id: 'camera', name: 'Camera', iconClass: 'bx-camera' },
     video: { id: 'video', name: 'Video Camera', iconClass: 'bx-video' },
     bolt: { id: 'bolt', name: 'Interactive', iconClass: 'bx-bolt' },
+    vite: { id: 'vite', name: 'Vite', iconClass: 'bx-bolt-circle' },
+    ai: { id: 'ai', name: 'AI (Gemini / Groq)', iconClass: 'bx-bot' },
+    mobile: { id: 'mobile', name: 'PWA / Capacitor', iconClass: 'bx-mobile-alt' },
+    gps: { id: 'gps', name: 'Leaflet / GPS', iconClass: 'bx-map-pin' },
+    audio: { id: 'audio', name: 'Web Audio API', iconClass: 'bx-volume-full' },
+    gsap: { id: 'gsap', name: 'GSAP', iconClass: 'bx-movie-play' },
+    motion: { id: 'motion', name: 'Framer Motion', iconClass: 'bx-wind' },
+    python: { id: 'python', name: 'Python', iconClass: 'bxl-python' },
+    chart: { id: 'chart', name: 'Charts / Analytics', iconClass: 'bx-bar-chart-alt-2' },
 };
 
 export const getTechDetails = (techKey: string): TechDetails => {

@@ -13,15 +13,54 @@ export const EMAILJS_PUBLIC_KEY = import.meta.env.VITE_EMAILJS_PUBLIC_KEY || "";
 
 export const PROJECTS: Project[] = [
     {
+        id: "orbital",
+        title: "Orbital",
+        image: "/images/Orbital.png",
+        demo: "https://migusto.com.ar/fabrica/DataCenter/",
+        repo: "https://github.com/ramirolacci/MG-Orbital",
+        translationKey: "project_orbital_desc",
+        category: "fullstack",
+        featured: true,
+        technologies: ["react", "javascript", "css3", "supabase", "motion", "gps", "chart"],
+        roleKey: "project_orbital_role",
+        highlightsKey: "project_orbital_highlights"
+    },
+    {
+        id: "bortexia",
+        title: "BortexIA",
+        image: "/images/BortexIA.png",
+        demo: "https://bortexia.netlify.app/",
+        repo: "https://github.com/ramirolacci/BortexIA",
+        translationKey: "project_bortexia_desc",
+        category: "interactive",
+        featured: true,
+        technologies: ["react", "javascript", "css3", "vite", "ai"],
+        roleKey: "project_bortexia_role",
+        highlightsKey: "project_bortexia_highlights"
+    },
+    {
+        id: "cuentas-en-orden",
+        title: "Cuentas en Orden",
+        image: "/images/Cuentas en Orden.png",
+        demo: "https://cuenta-en-orden.netlify.app/",
+        repo: "https://github.com/ramirolacci/Cuentas.en.Orden",
+        translationKey: "project_cuentas_desc",
+        category: "fullstack",
+        featured: true,
+        technologies: ["react", "typescript", "tailwindcss", "supabase", "mobile", "gsap"],
+        roleKey: "project_cuentas_role",
+        highlightsKey: "project_cuentas_highlights"
+    },
+    {
         id: "waveframe",
         title: "WaveFrame Studio",
         image: "/images/waveframe.png",
         demo: "https://waveframe.com.ar/",
         repo: "https://github.com/ramirolacci/WaveFrame-Web",
         translationKey: "project_waveframe_desc",
-        category: "featured",
+        category: "interactive",
         featured: true,
-        technologies: ["react", "threejs", "tailwindcss"],
+        technologies: ["react", "typescript", "threejs", "tailwindcss", "gsap"],
         roleKey: "project_waveframe_role",
         highlightsKey: "project_waveframe_highlights"
     },
@@ -32,9 +71,9 @@ export const PROJECTS: Project[] = [
         demo: "https://www.migusto.com.ar/crunchy/",
         repo: "https://github.com/ramirolacci/Mi-Gusto-x-Doritos-Flamin-Hot",
         translationKey: "project5_desc",
-        category: "featured",
+        category: "fullstack",
         featured: true,
-        technologies: ["react", "typescript", "tailwindcss", "supabase"],
+        technologies: ["react", "typescript", "tailwindcss", "supabase", "vite"],
         roleKey: "project5_role",
         highlightsKey: "project5_highlights"
     },
@@ -47,7 +86,7 @@ export const PROJECTS: Project[] = [
         translationKey: "project_golden_desc",
         category: "fullstack",
         featured: true,
-        technologies: ["react", "typescript", "tailwindcss", "supabase"],
+        technologies: ["react", "typescript", "tailwindcss", "supabase", "motion"],
         roleKey: "project_golden_role",
         highlightsKey: "project_golden_highlights"
     },
@@ -59,10 +98,49 @@ export const PROJECTS: Project[] = [
         repo: "https://github.com/ramirolacci/MG_LaSagrada",
         translationKey: "project_sagrada_desc",
         category: "frontend",
-        featured: true,
-        technologies: ["react", "tailwindcss", "supabase"],
+        featured: false,
+        technologies: ["react", "javascript", "tailwindcss", "supabase", "gsap"],
         roleKey: "project_sagrada_role",
         highlightsKey: "project_sagrada_highlights"
+    },
+    {
+        id: "techops",
+        title: "TechOps",
+        image: "/images/TechOps.png",
+        demo: "https://migusto.com.ar/fabrica/sistemas/",
+        repo: "https://github.com/ramirolacci/TechControl-Sistemas",
+        translationKey: "project_techops_desc",
+        category: "fullstack",
+        featured: false,
+        technologies: ["react", "typescript", "tailwindcss", "supabase", "python", "chart"],
+        roleKey: "project_techops_role",
+        highlightsKey: "project_techops_highlights"
+    },
+    {
+        id: "mg-capacitaciones",
+        title: "MG Capacitaciones",
+        image: "/images/MG Capacitaciones.png",
+        demo: "https://www.migusto.com.ar/fabrica/capacitaciones/",
+        repo: "https://github.com/ramirolacci/MG.Capacitaciones",
+        translationKey: "project_capacitaciones_desc",
+        category: "frontend",
+        featured: false,
+        technologies: ["react", "typescript", "tailwindcss", "supabase", "gsap"],
+        roleKey: "project_capacitaciones_role",
+        highlightsKey: "project_capacitaciones_highlights"
+    },
+    {
+        id: "mg-halloween",
+        title: "MG Halloween",
+        image: "/images/MG Halloween.png",
+        demo: "https://www.migusto.com.ar/halloween/",
+        repo: "https://github.com/ramirolacci/MG-Halloween-ReservaPelicula",
+        translationKey: "project_halloween_desc",
+        category: "interactive",
+        featured: false,
+        technologies: ["html5", "css3", "javascript", "vite", "video", "audio"],
+        roleKey: "project_halloween_role",
+        highlightsKey: "project_halloween_highlights"
     },
     {
         id: "qr-generator",
@@ -73,7 +151,7 @@ export const PROJECTS: Project[] = [
         translationKey: "project_qr_desc",
         category: "frontend",
         featured: false,
-        technologies: ["react", "typescript", "tailwindcss", "supabase"],
+        technologies: ["react", "typescript", "tailwindcss", "supabase", "vite"],
         roleKey: "project_qr_role",
         highlightsKey: "project_qr_highlights"
     },
@@ -86,7 +164,7 @@ export const PROJECTS: Project[] = [
         translationKey: "project_photoparty_desc",
         category: "interactive",
         featured: false,
-        technologies: ["react", "typescript", "tailwindcss", "supabase", "camera", "video"],
+        technologies: ["react", "typescript", "tailwindcss", "supabase", "threejs", "camera"],
         roleKey: "project_photoparty_role",
         highlightsKey: "project_photoparty_highlights"
     },
@@ -99,7 +177,7 @@ export const PROJECTS: Project[] = [
         translationKey: "project_games_desc",
         category: "interactive",
         featured: false,
-        technologies: ["html5", "css3", "javascript", "joystick"],
+        technologies: ["html5", "css3", "javascript", "gsap", "joystick", "vite"],
         roleKey: "project_games_role",
         highlightsKey: "project_games_highlights"
     },
@@ -112,7 +190,7 @@ export const PROJECTS: Project[] = [
         translationKey: "project_sagitarium_desc",
         category: "fullstack",
         featured: false,
-        technologies: ["react", "postgresql", "html5", "css3"],
+        technologies: ["react", "typescript", "css3", "supabase", "gsap"],
         roleKey: "project_sagitarium_role",
         highlightsKey: "project_sagitarium_highlights"
     },
@@ -125,7 +203,7 @@ export const PROJECTS: Project[] = [
         translationKey: "project1_desc",
         category: "frontend",
         featured: false,
-        technologies: ["html5", "css3", "javascript"]
+        technologies: ["react", "javascript", "css3", "gsap", "vite"]
     },
     {
         id: "bexc-gym",
@@ -136,7 +214,7 @@ export const PROJECTS: Project[] = [
         translationKey: "project2_desc",
         category: "frontend",
         featured: false,
-        technologies: ["react", "vanilla_css3"]
+        technologies: ["react", "javascript", "css3", "threejs", "gsap"]
     },
     {
         id: "typerush",
@@ -147,7 +225,7 @@ export const PROJECTS: Project[] = [
         translationKey: "project_typerush_desc",
         category: "interactive",
         featured: false,
-        technologies: ["react", "typescript", "tailwindcss", "joystick"],
+        technologies: ["react", "typescript", "tailwindcss", "gsap", "joystick"],
         roleKey: "project_typerush_role",
         highlightsKey: "project_typerush_highlights"
     },
@@ -160,7 +238,7 @@ export const PROJECTS: Project[] = [
         translationKey: "project_fiberfit_desc",
         category: "frontend",
         featured: false,
-        technologies: ["react", "typescript", "tailwindcss", "supabase"],
+        technologies: ["react", "typescript", "tailwindcss", "supabase", "gsap"],
         roleKey: "project_fiberfit_role",
         highlightsKey: "project_fiberfit_highlights"
     },
@@ -173,7 +251,7 @@ export const PROJECTS: Project[] = [
         translationKey: "project_rdplast_desc",
         category: "fullstack",
         featured: false,
-        technologies: ["react", "typescript", "supabase"],
+        technologies: ["react", "typescript", "css3", "supabase", "gsap"],
         roleKey: "project_rdplast_role",
         highlightsKey: "project_rdplast_highlights"
     }

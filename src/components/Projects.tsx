@@ -10,7 +10,7 @@ import {
   useVelocity,
   type MotionValue,
 } from 'motion/react';
-import { ArrowUpRight, ExternalLink, Github, Sparkles, X } from 'lucide-react';
+import { ArrowUpRight, ExternalLink, Github, X } from 'lucide-react';
 import { PROJECTS } from '../constants';
 import type { Project } from '../types';
 import TechIcon, { getTechDetails } from './TechIcon';
@@ -64,9 +64,6 @@ const ProjectKineticCard: React.FC<KineticCardProps> = ({
     return dist * maxAngle * tiltDir;
   });
 
-  // Internal image horizontal parallax inside each card frame
-  const imgX = useTransform(progress, [0, 1], ['-6%', '6%']);
-
   return (
     <motion.article
       className="project-card"
@@ -88,12 +85,11 @@ const ProjectKineticCard: React.FC<KineticCardProps> = ({
         }}
         aria-label={`${t('view_case_study')}: ${project.title}`}
       >
-        <motion.img
+        <img
           src={project.image}
           alt={project.title}
           loading="lazy"
           className="project-card-img"
-          style={{ x: imgX, scale: 1.14 }}
         />
         <div className="project-card-media-overlay">
           <span className="project-card-view-pill">
@@ -103,11 +99,6 @@ const ProjectKineticCard: React.FC<KineticCardProps> = ({
         <span className="project-card-index">
           {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
         </span>
-        {project.featured && (
-          <span className="project-featured-badge">
-            <Sparkles size={11} /> {t('filter_featured')}
-          </span>
-        )}
       </div>
 
       <div className="project-card-body">
@@ -414,6 +405,7 @@ const Projects: React.FC = () => {
                 <motion.div
                   key={selectedProject.id}
                   className="project-modal"
+                  data-lenis-prevent
                   role="dialog"
                   aria-modal="true"
                   aria-labelledby="modal-project-title"
@@ -436,12 +428,37 @@ const Projects: React.FC = () => {
                     <img src={selectedProject.image} alt={selectedProject.title} />
                   </div>
 
-                  <div className="modal-body">
-                    <div className="modal-content-top">
-                      <span className="section-index">{t('case_study_title')}</span>
-                      <h3 id="modal-project-title">{selectedProject.title}</h3>
-                      <p className="modal-desc">{t(selectedProject.translationKey)}</p>
+                  <div className="modal-body" data-lenis-prevent>
+                    <div className="modal-col-main">
+                      <div>
+                        <span className="section-index">{t('case_study_title')}</span>
+                        <h3 id="modal-project-title">{selectedProject.title}</h3>
+                        <p className="modal-desc">{t(selectedProject.translationKey)}</p>
+                      </div>
 
+                      <div className="modal-actions">
+                        <a
+                          href={selectedProject.demo}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="btn-editorial btn-editorial--primary btn-editorial--sm"
+                        >
+                          <span>Demo</span>
+                          <ExternalLink size={14} />
+                        </a>
+                        <a
+                          href={selectedProject.repo}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="btn-editorial btn-editorial--secondary btn-editorial--sm"
+                        >
+                          <span>GitHub</span>
+                          <Github size={14} />
+                        </a>
+                      </div>
+                    </div>
+
+                    <div className="modal-col-meta">
                       {selectedProject.roleKey && (
                         <div className="modal-meta-item">
                           <strong>{t('project_role_label')}</strong>
@@ -470,27 +487,6 @@ const Projects: React.FC = () => {
                           <p className="highlights-text">{t(selectedProject.highlightsKey)}</p>
                         </div>
                       )}
-                    </div>
-
-                    <div className="modal-actions">
-                      <a
-                        href={selectedProject.demo}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="btn-editorial btn-editorial--primary btn-editorial--sm"
-                      >
-                        <span>Demo</span>
-                        <ExternalLink size={14} />
-                      </a>
-                      <a
-                        href={selectedProject.repo}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="btn-editorial btn-editorial--secondary btn-editorial--sm"
-                      >
-                        <span>GitHub</span>
-                        <Github size={14} />
-                      </a>
                     </div>
                   </div>
                 </motion.div>
